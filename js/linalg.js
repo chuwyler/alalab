@@ -94,7 +94,27 @@
     return {value:s1,minimum:s2,muMax:s1*s1,muMin:s2*s2,gram:multiply(transpose(A),A),
       maximizer,image:apply(A,maximizer),allDirections};
   }
-  const api={identity,transpose,apply,multiply,det,norm,clean,svd2,fundamentalSpaces,eigen2,eigenProbe,spectralNorm2};
+  // The ℓp expression is a norm only for p≥1, including the ∞ limit.
+  function lpMeasure(v,p){
+    if(!(p>0))throw new RangeError("p must be positive");
+    const max=Math.max(...v.map(Math.abs),0);
+    if(max===0||p===Infinity)return max;
+    return max*Math.pow(v.reduce((sum,x)=>sum+Math.pow(Math.abs(x)/max,p),0),1/p);
+  }
+  function lpUnitBoundary(p,segments=720){
+    if(!(p>0))throw new RangeError("p must be positive");
+    if(p===Infinity)return [[1,1],[-1,1],[-1,-1],[1,-1],[1,1]];
+    // Power parameterization resolves the sharp cusps for p<1.
+    // Radial parameterization resolves the rounded square for p>2.
+    const count=Math.max(4,Math.ceil(segments/4)*4);
+    return Array.from({length:count+1},(_,i)=>{
+      const theta=i*2*Math.PI/count;
+      const v=[Math.cos(theta),Math.sin(theta)].map(clean);
+      if(p<=2)return v.map(x=>Math.sign(x)*Math.pow(Math.abs(x),2/p));
+      const r=1/lpMeasure(v,p);return v.map(x=>x*r);
+    });
+  }
+  const api={identity,transpose,apply,multiply,det,norm,clean,svd2,fundamentalSpaces,eigen2,eigenProbe,spectralNorm2,lpMeasure,lpUnitBoundary};
   if (typeof module!=="undefined" && module.exports) module.exports=api;
   else root.LA=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

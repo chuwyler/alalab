@@ -1,7 +1,7 @@
 # Linear Algebra Lab
 
 A static, browser-based collection of interactive linear algebra demonstrations.
-Nine chapter links are present. The interface defaults to German (Deutsch), with an English option under the supplied ALA Lab logo. Language preference is saved in the browser; current demonstration values survive language changes. Chapter 1 demonstrates eigenvalues, eigenspaces and real eigendirections; Chapter 4 demonstrates the four fundamental subspaces of a real 2×2 matrix; Chapter 7 demonstrates the spectral norm; Chapter 9 demonstrates singular value decomposition (SVD).
+Nine chapter links are present. The interface defaults to German (Deutsch), with an English option under the supplied ALA Lab logo. Language preference is saved in the browser; current demonstration values survive language changes. Chapter 1 demonstrates eigenvalues, eigenspaces and real eigendirections; Chapter 4 demonstrates the four fundamental subspaces of a real 2×2 matrix; Chapter 7 demonstrates the spectral norm and ℓp unit circles; Chapter 9 demonstrates singular value decomposition (SVD).
 
 ## Publish via GitHub Pages
 
@@ -36,6 +36,7 @@ node tests/i18n.test.cjs
 node tests/subspaces.test.cjs
 node tests/eigenvectors.test.cjs
 node tests/spectral-norm.test.cjs
+node tests/lp-unit-circle.test.cjs
 ```
 
 ## Project structure
@@ -50,12 +51,14 @@ js/linalg.js           Reusable 2×2 matrix operations and real SVD
 js/demos/eigenvectors.js Chapter 1 eigenvalues and eigenspaces
 js/demos/subspaces.js  Chapter 4 fundamental subspaces
 js/demos/spectral-norm.js Chapter 7 spectral norm
+js/demos/lp-unit-circle.js Chapter 7 ℓp unit circles
 js/demos/svd.js        Chapter 9 demonstration and SVG plots
 tests/svd.test.cjs     Numerical regression tests
 tests/i18n.test.cjs    Bilingual interface/state regression checks
 tests/subspaces.test.cjs  Subspace mathematics and interface checks
 tests/eigenvectors.test.cjs Eigenproblem mathematics and interaction checks
 tests/spectral-norm.test.cjs Spectral norm and exploration checks
+tests/lp-unit-circle.test.cjs ℓp boundary and interface checks
 .nojekyll              Serve static files without Jekyll processing
 ```
 
@@ -74,7 +77,7 @@ chapters[0].demos.push({
 ```
 
 A chapter can have multiple demonstrations, and each gets a hash-based URL. Add matching German and English keys (for example vectorAddition) to js/i18n.js and use the mount signature (root, translations, state) for new demonstrations.
-Chapters 1–9 use the titles of the course script, *Anwendungen der linearen Algebra in der Data Science* (Cédric Huwyler, Version 2026, last update 24 August 2026). Chapters 2–3, 5–6 and 8 do not yet contain demonstrations. German mathematical terms and notation follow sections 1.1–1.2, 4.1–4.3, 7.2.2, 9.2, 9.6 and 9.7; the supplied PDF is not redistributed.
+Chapters 1–9 use the titles of the course script, *Anwendungen der linearen Algebra in der Data Science* (Cédric Huwyler, Version 2026, last update 24 August 2026). Chapters 2–3, 5–6 and 8 do not yet contain demonstrations. German mathematical terms and notation follow sections 1.1–1.2, 4.1–4.3, 7.1.4, 7.2.2, 9.2, 9.6 and 9.7; the supplied PDF is not redistributed.
 
 ## SVD demonstration
 
@@ -99,3 +102,7 @@ The overlaid vector fields display v (magenta, dashed) and Av (blue) at identica
 ## Spectral norm (Chapter 7)
 
 The Euclidean unit circle and its image under A appear at a shared coordinate scale. A dashed magenta arrow identifies a maximizing unit vector and a gold arrow identifies its image, of length ||A||₂. The symmetric product AᵀA, its largest eigenvalue μ_max and σ₁ are displayed. An optional angle slider and pointer interaction compare any unit vector with the maximum.
+
+## ℓp unit circles (Chapter 7)
+
+The slider spans p = 0.1 to 10 in increments of 0.05, with a final stop for the exact maximum-norm limit p = ∞. The unit level set and interior are shown at a fixed scale. Below 1 the expression is explicitly marked as not a norm; the triangle inequality counterexample e₁ + e₂ and non-convex midpoint are computed and displayed live.

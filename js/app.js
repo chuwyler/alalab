@@ -5,6 +5,7 @@
   chapters[0].demos.push({id:"eigenvectors",titleKey:"eigenTitle",mount:window.Demos.eigenvectors,state:{}});
   chapters[3].demos.push({id:"subspaces",titleKey:"subspacesTitle",mount:window.Demos.subspaces,state:{}});
   chapters[6].demos.push({id:"spectral-norm",titleKey:"spectralTitle",mount:window.Demos.spectralNorm,state:{}});
+  chapters[6].demos.push({id:"lp-unit-circle",titleKey:"lpTitle",mount:window.Demos.lpUnitCircle,state:{}});
   chapters[8].demos.push({id:"svd",titleKey:"title",navTitleKey:"geometry",mount:window.Demos.svd,state:{}});
   const nav=document.getElementById("chapters"), view=document.getElementById("view");
   const languageButtons=[...document.querySelectorAll("[data-lang]")];

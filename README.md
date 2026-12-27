@@ -1,0 +1,81 @@
+# Linear Algebra Lab
+
+A static, browser-based collection of interactive linear algebra demonstrations.
+Nine chapter links are present. The interface defaults to German (Deutsch), with an English option under the supplied ALA Lab logo. Language preference is saved in the browser; current demonstration values survive language changes. Chapter 9 contains the first demonstration: the
+real 2×2 singular value decomposition (SVD).
+
+## Publish via GitHub Pages
+
+1. Create an empty public repository on GitHub (for example, `linear-algebra-lab`).
+2. Extract this archive and copy the **contents** of the `linear-algebra-lab`
+   folder into the repository root. The root should contain `index.html`,
+   `css/` and `js/`.
+3. Commit and push to the `main` branch (or use GitHub's Upload files interface).
+4. Open the repository's **Settings → Pages**. Under Build and deployment,
+   choose **Deploy from a branch**, select `main` and `/ (root)`, then save.
+5. Once GitHub reports the deployment complete, open the published link.
+   It normally looks like `https://YOUR-USERNAME.github.io/linear-algebra-lab/`.
+
+No build process, external libraries, API keys, backend, or hosting service
+beyond GitHub Pages is required. Keep the directory structure intact. All assets
+use relative paths, so deploying under a repository subpath works.
+
+## Local development
+
+Open `index.html` directly in a modern browser, or run:
+
+```bash
+python3 -m http.server 8000
+```
+
+from the folder and visit http://localhost:8000. To run the numerical tests
+with Node.js installed:
+
+```bash
+node tests/svd.test.cjs
+node tests/i18n.test.cjs
+```
+
+## Project structure
+
+```
+index.html             Shared app shell
+css/style.css          Shared styles and responsive layout
+assets/ALA_Lab.webp    Supplied logo (original image)
+js/app.js              Chapter registry, language switch and hash-based navigation
+js/i18n.js             German and English interface translations
+js/linalg.js           Reusable 2×2 matrix operations and real SVD
+js/demos/svd.js        Chapter 9 demonstration and SVG plots
+tests/svd.test.cjs     Numerical regression tests
+tests/i18n.test.cjs    Bilingual interface/state regression checks
+.nojekyll              Serve static files without Jekyll processing
+```
+
+## Add another demonstration
+
+Create a script under `js/demos/`, exposing a mount function such as
+`window.Demos.myDemo = function(root) { ... }`. Include it in `index.html` before
+`app.js`. Register it in `js/app.js`, for example:
+
+```js
+chapters[0].demos.push({
+  id: "vector-addition",
+  titleKey: "vectorAddition",
+  mount: window.Demos.myDemo
+});
+```
+
+A chapter can have multiple demonstrations, and each gets a hash-based URL. Add matching German and English keys (for example vectorAddition) to js/i18n.js and use the mount signature (root, translations, state) for new demonstrations.
+Chapters 1–8 are placeholders rather than assumed syllabus titles.
+
+## SVD demonstration
+
+The input matrix A is decomposed into A = U Σ Vᵀ. The plots show the unit
+disk, its image under Vᵀ, its image under ΣVᵀ, and the final image under A.
+Pink and gold arrows track the original standard basis vectors.
+Dashed navy lines show principal axes after scaling and after the final map.
+The scale is shared by default to support visual comparison. The zero matrix
+and singular matrices are supported. Input values are limited to ±100 for the
+educational interface. Matrix factors are rounded for display; calculations
+use full floating-point precision. Reported rank is numerical, using a relative
+threshold of 10⁻¹⁰. The factors can be non-unique.

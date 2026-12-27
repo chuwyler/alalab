@@ -38,7 +38,55 @@
     return {rank, kernel:basis(2-rank,v2), image:basis(rank,u1),
       rowSpace:basis(rank,v1), leftNullSpace:basis(2-rank,u2), singularValues:[s1,s2]};
   }
-  const api={identity,transpose,apply,multiply,det,norm,clean,svd2,fundamentalSpaces};
+  // Real 2×2 eigenproblem. Complex conjugates are returned without real bases.
+  function eigen2(A) {
+    const scale=Math.max(...A.flat().map(Math.abs));
+    if(scale===0)return {kind:"scalar",trace:0,determinant:0,values:[{re:0,im:0,m:2,d:2,basis:identity()}]};
+    const [[a,b],[c,d]]=A.map(row=>row.map(x=>x/scale));
+    const tr=a+d, determinant=a*d-b*c, delta=a-d;
+    const discriminant=delta*delta+4*b*c;
+    const discTol=32*Number.EPSILON*(delta*delta+Math.abs(4*b*c));
+    const base={trace:tr*scale,determinant:det(A)};
+    function real(re,m,scalar=false){
+      let basis;
+      if(scalar)basis=identity();
+      else {
+        // The perpendicular to the larger row of A−λI spans its 1D nullspace.
+        const r1=[a-re,b],r2=[c,d-re],r=norm(r1)>=norm(r2)?r1:r2;
+        const n=norm(r);
+        const v=n===0?[1,0]:[-r[1]/n,r[0]/n];
+        if(v[0]<0||(v[0]===0&&v[1]<0)){v[0]*=-1;v[1]*=-1;}
+        basis=[v.map(clean)];
+      }
+      return {re:re*scale,im:0,m,d:basis.length,basis};
+    }
+    if(discriminant < -discTol){
+      const re=tr*scale/2,im=Math.sqrt(-discriminant)*scale/2;
+      return {...base,kind:"complex",values:[{re,im,m:1,d:1,basis:[]},{re,im:-im,m:1,d:1,basis:[]}]};
+    }
+    if(Math.abs(discriminant)<=discTol){
+      const scalar=a===d&&b===0&&c===0;
+      return {...base,kind:scalar?"scalar":"repeated",values:[real(tr/2,2,scalar)]};
+    }
+    // Use the larger-magnitude root and product relation to avoid cancellation.
+    const q=(tr+(tr>=0?1:-1)*Math.sqrt(discriminant))/2;
+    const other=q===0?(tr-q):determinant/q;
+    return {...base,kind:"distinct",values:[q,other].sort((x,y)=>y-x).map(x=>real(x,1))};
+  }
+  // Scale-independent collinearity check for a nonzero vector.
+  function eigenProbe(A,v,tolerance=1e-8){
+    const length=norm(v);
+    if(length===0)return {image:[0,0],lambda:null,isEigen:false,zero:true,angle:null};
+    const image=apply(A,v),out=norm(image),scale=Math.max(...A.flat().map(Math.abs));
+    const unit=v.map(x=>x/length);
+    const projection=unit[0]*image[0]+unit[1]*image[1];
+    const cross=unit[0]*image[1]-unit[1]*image[0];
+    const floor=64*Number.EPSILON*scale*length;
+    const zero=out<=floor;
+    return {image,lambda:projection/length,isEigen:Math.abs(cross)<=tolerance*out+floor,
+      zero,angle:zero?null:Math.atan2(Math.abs(cross),projection)*180/Math.PI};
+  }
+  const api={identity,transpose,apply,multiply,det,norm,clean,svd2,fundamentalSpaces,eigen2,eigenProbe};
   if (typeof module!=="undefined" && module.exports) module.exports=api;
   else root.LA=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

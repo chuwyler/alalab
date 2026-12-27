@@ -2,6 +2,7 @@
 (function(){
   "use strict";
   const chapters=Array.from({length:9},(_,i)=>({id:i+1,demos:[]}));
+  chapters[0].demos.push({id:"eigenvectors",titleKey:"eigenTitle",mount:window.Demos.eigenvectors,state:{}});
   chapters[3].demos.push({id:"subspaces",titleKey:"subspacesTitle",mount:window.Demos.subspaces,state:{}});
   chapters[8].demos.push({id:"svd",titleKey:"title",navTitleKey:"geometry",mount:window.Demos.svd,state:{}});
   const nav=document.getElementById("chapters"), view=document.getElementById("view");

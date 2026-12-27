@@ -85,3 +85,36 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #1717
 .space-summary-head .math{display:inline-block}
 @media(max-width:900px){.chapter-link{grid-template-columns:16px minmax(0,1fr) 10px;gap:4px;font-size:13px;padding:10px 5px}}
 @media(max-width:620px){#chapters{grid-template-columns:repeat(2,minmax(0,1fr))}.chapter-link{height:100%;font-size:12px;min-height:42px;padding:8px 6px;grid-template-columns:16px minmax(0,1fr) 10px}.chapter-group:has(.chapter-link.active) .chapter-link{height:auto}}
+
+/* Chapter 1 – vector fields and draggable eigenvector exploration. */
+.eigen-fields .space-stage svg{max-width:355px;max-height:355px}
+.eigen-fields .space-stage h3{font-size:17px}
+.eigen-probe-card .intro{font-size:14px;margin-bottom:7px}
+.eigen-probe-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,1fr);gap:24px;align-items:center}
+.probe-plot-wrap{min-width:0;display:flex;flex-direction:column;align-items:center}
+#eigen-probe{width:100%;max-width:390px;display:block;touch-action:none;cursor:crosshair}
+.probe-controls{min-width:0;display:flex;flex-direction:column;gap:12px}
+.probe-controls label{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:#4c4c4c}
+.probe-controls input[type=range]{width:100%;accent-color:#c21a78;cursor:pointer}
+.probe-readout{margin:0;border-top:1px solid var(--line)}
+.probe-readout>div{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:9px 0}
+.probe-readout dt{font-size:13px;color:#4c4c4c}
+.probe-readout dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.probe-status{border:1px solid var(--line);background:#f1f1ee;padding:13px;font-size:14px}
+.probe-status[data-eigen=true]{border-left:4px solid #29754a;background:#eff7f1}
+.probe-status strong{display:block;margin-bottom:5px}
+.probe-status p{font-size:13px;margin-top:4px}.probe-status small{font-size:11px;color:#4c4c4c}
+.eigen-polynomial{font-size:22px;margin:4px 0 14px;color:#171717}
+.eigen-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:10px}
+.eigen-result{border:1px solid var(--line);border-left:4px solid var(--eigen-color);padding:12px;min-width:0}
+.eigen-result h3{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline;font-size:14px;margin:0 0 10px}
+.eigen-result h3 .math{color:var(--eigen-color);font-size:19px}
+.eigen-result dl{margin:0 0 10px}
+.eigen-result dl>div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:12px}
+.eigen-result dd{margin:0;font-weight:700}
+.eigen-basis{font-size:12px;color:#4c4c4c;margin-bottom:8px;overflow-wrap:anywhere}
+.eigen-basis .math{font-size:17px;color:#171717;margin-top:4px}
+.eigen-jump{margin-top:4px}
+@media(max-width:760px){.eigen-probe-layout{grid-template-columns:1fr;gap:13px}.eigen-fields .space-stage h3{font-size:15px}}
+
+.legend i.eigen-dot{width:6px;height:6px;border-radius:50%}

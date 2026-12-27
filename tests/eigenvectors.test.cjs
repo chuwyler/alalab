@@ -1,0 +1,102 @@
+const assert=require('node:assert/strict');
+const {eigen2,eigenProbe,apply,norm,det}=require('../js/linalg.js');
+const close=(a,b,tol=1e-9)=>assert.ok(Math.abs(a-b)<=tol,`${a} != ${b}`);
+function check(A,kind){
+  const e=eigen2(A),scale=Math.max(1,...A.flat().map(Math.abs));
+  if(kind)assert.equal(e.kind,kind);
+  assert.equal(e.values.reduce((s,v)=>s+v.m,0),2);
+  const expanded=e.values.flatMap(v=>Array(v.m).fill(v));
+  close(expanded[0].re+expanded[1].re,A[0][0]+A[1][1],1e-9*scale);
+  close(expanded[0].im+expanded[1].im,0,1e-9*scale);
+  close(expanded[0].re*expanded[1].re-expanded[0].im*expanded[1].im,det(A),1e-9*scale*scale);
+  for(const v of e.values){
+    if(v.im){assert.equal(v.d,1);assert.equal(v.basis.length,0);continue;}
+    assert.equal(v.basis.length,v.d);assert.ok(v.d<=v.m);
+    for(const u of v.basis){
+      close(norm(u),1);
+      const w=apply(A,u),res=norm(w.map((x,i)=>x-v.re*u[i]));
+      assert.ok(res<1e-9*scale,`residual ${res} for ${JSON.stringify(A)}`);
+      assert.equal(eigenProbe(A,u).isEigen,true);
+    }
+  }
+  return e;
+}
+const examples=[
+  [[[1,1],[-2,4]],"distinct"],[[[3,0],[0,1]],"distinct"],[[[2,1],[1,2]],"distinct"],
+  [[[1,1],[0,1]],"repeated"],[[[-1,0],[0,1]],"distinct"],[[[0,-1],[1,0]],"complex"],
+  [[[1,0],[0,0]],"distinct"],[[[2,0],[0,2]],"scalar"],[[[0,0],[0,0]],"scalar"],
+  [[[2,0],[1,2]],"repeated"],[[[1,0],[0,1e-12]],"distinct"],[[[0,1e-12],[-1e-12,0]],"complex"],
+  [[[1,1e-12],[0,1]],"repeated"],[[[0,1],[1,0]],"distinct"]
+];
+examples.forEach(([a,k])=>check(a,k));
+assert.deepEqual(eigen2([[1,1],[-2,4]]).values.map(v=>v.re),[3,2]);
+assert.equal(eigen2([[1,1],[0,1]]).values[0].d,1);
+assert.equal(eigen2([[2,0],[0,2]]).values[0].d,2);
+assert.equal(eigenProbe([[0,-1],[1,0]],[1,0]).isEigen,false);
+assert.equal(eigenProbe([[0,0],[0,0]],[1,0]).zero,true);
+assert.equal(eigenProbe([[0,0],[0,0]],[0,0]).isEigen,false);
+assert.equal(eigenProbe([[-1,0],[0,1]],[1,0]).angle,180);
+assert.equal(eigenProbe([[1,0],[0,0]],[0,1]).lambda,0);
+assert.equal(eigenProbe([[1,0],[0,1e-9]],[0,1]).zero,false);
+let seed=131;
+const random=()=>{seed=(1664525*seed+1013904223)>>>0;return ((seed/2**32)*2-1)*20;};
+for(let i=0;i<3000;i++)check([[random(),random()],[random(),random()]]);
+console.log('Passed 3,014 eigenproblem cases and special-case probe checks.');
+
+const {messages,get}=require('../js/i18n.js');global.window={LA:require('../js/linalg.js'),I18N:{get}};
+require('../js/demos/eigenvectors.js');
+// Minimal DOM harness for controls, state, SVG and pointer-angle event logic.
+class Element{
+  constructor(id){this.id=id;this.attrs={};this.events={};this.innerHTML='';this.textContent='';this.value='';this.checked=false;this.hidden=true;}
+  setAttribute(k,v){this.attrs[k]=v;}
+  addEventListener(k,fn){this.events[k]=fn;}
+  set value(v){this._value=String(v);}get value(){return this._value;}
+  get valueAsNumber(){return this.value===''?NaN:Number(this.value);}
+  createSVGPoint(){return {x:0,y:0,matrixTransform(){return {x:this.x,y:this.y};}};}
+  getScreenCTM(){return {inverse(){return {};}};}
+  setPointerCapture(id){this.captured=id;}
+}
+function harness(){
+  const items=new Map(),buttons=Array.from({length:9},()=>new Element('preset'));
+  const ensure=id=>{if(!items.has(id))items.set(id,new Element(id));return items.get(id);};
+  const root={querySelector:id=>ensure(id.slice(1)),querySelectorAll:()=>buttons};
+  Object.defineProperty(root,'innerHTML',{set(v){
+    this.markup=v;
+    for(const m of v.matchAll(/<input [^>]*id="([^"]+)"[^>]*>/g)){
+      const e=ensure(m[1]);e.value=m[0].match(/value="([^"]+)"/)?.[1]||'';e.checked=/\schecked(?:\s|>)/.test(m[0]);
+    }
+  }});
+  return {root,ensure,buttons};
+}
+let h=harness();const state={};window.Demos.eigenvectors(h.root,messages.de,state);
+assert.match(h.root.markup,/Eigenwerte und Eigenvektoren/);
+assert.match(h.ensure('eigen-results').innerHTML,/λ = 3/);
+assert.match(h.ensure('original-field').innerHTML,/stroke-dasharray/);
+h.ensure('eigen-results').events.click({target:{closest:()=>({dataset:{eigen:"0"}})}});
+assert.equal(h.ensure('probe-status').attrs['data-eigen'],'true');
+assert.match(h.ensure('probe-status').innerHTML,/Eigenvektor gefunden/);
+h.ensure('show-eigen').checked=false;h.ensure('show-eigen').events.change();
+assert.doesNotMatch(h.ensure('original-field').innerHTML,/stroke-dasharray/);
+assert.match(h.ensure('eigen-results').innerHTML,/Blende die Eigenräume ein/);
+h.ensure('normalize-arrows').checked=true;h.ensure('normalize-arrows').events.change();assert.equal(state.normalized,true);
+h.buttons[5].events.click();assert.match(h.ensure('eigen-case').textContent,/komplex konjugiert/);
+assert.match(h.ensure('eigen-results').innerHTML,/1i/);
+h.buttons[6].events.click();h.ensure('vector-angle').value='90';h.ensure('vector-angle').events.input();
+assert.match(h.ensure('probe-status').innerHTML,/Eigenwert 0/);
+const svg=h.ensure('eigen-probe');
+svg.events.pointerdown({button:0,pointerId:1,clientX:220,clientY:160,preventDefault(){}});
+assert.equal(svg.captured,1);assert.equal(state.angle,0);
+svg.events.pointermove({pointerId:1,clientX:160,clientY:90});
+assert.equal(state.angle,90);
+svg.events.pointerup({pointerId:1});
+svg.events.pointermove({pointerId:1,clientX:80,clientY:160});
+assert.equal(state.angle,90);
+h.buttons[7].events.click();assert.match(h.ensure('eigen-case').textContent,/Jeder Vektor/);
+h.ensure('a11').value='';h.ensure('a11').events.input();assert.equal(h.ensure('input-error').hidden,false);
+assert.deepEqual(state.matrix,[[2,0],[0,2]]);
+h=harness();window.Demos.eigenvectors(h.root,messages.en,state);
+assert.match(h.root.markup,/Eigenvalues and eigenvectors/);
+assert.equal(h.ensure('show-eigen').checked,false);assert.equal(h.ensure('normalize-arrows').checked,true);
+assert.equal(h.ensure('vector-angle').value,'90');
+assert.match(h.ensure('eigen-case').textContent,/Every nonzero vector/);
+console.log('Passed bilingual controls, eigenspace toggles, complex/zero/scalar presets, slider, drag events, and state retention.');

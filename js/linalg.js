@@ -28,7 +28,17 @@
     const singularValues=[s1*scale,s2*scale];
     return {U:transpose([u1,u2]),S:[[singularValues[0],0],[0,singularValues[1]]],VT:[v1,v2],singularValues};
   }
-  const api={identity,transpose,apply,multiply,det,norm,clean,svd2};
+  // Numerical fundamental subspaces, using the same relative cutoff as the SVD demo.
+  function fundamentalSpaces(A, relativeTolerance=1e-10) {
+    const {U,VT,singularValues:[s1,s2]}=svd2(A);
+    const rank=s1===0?0:s2<=relativeTolerance*s1?1:2;
+    const unit=v=>v.map(clean);
+    const basis=(dim,v)=>dim===2?identity():dim===1?[unit(v)]:[];
+    const [u1,u2]=transpose(U),[v1,v2]=VT;
+    return {rank, kernel:basis(2-rank,v2), image:basis(rank,u1),
+      rowSpace:basis(rank,v1), leftNullSpace:basis(2-rank,u2), singularValues:[s1,s2]};
+  }
+  const api={identity,transpose,apply,multiply,det,norm,clean,svd2,fundamentalSpaces};
   if (typeof module!=="undefined" && module.exports) module.exports=api;
   else root.LA=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

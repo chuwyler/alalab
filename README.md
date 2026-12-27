@@ -1,8 +1,7 @@
 # Linear Algebra Lab
 
 A static, browser-based collection of interactive linear algebra demonstrations.
-Nine chapter links are present. The interface defaults to German (Deutsch), with an English option under the supplied ALA Lab logo. Language preference is saved in the browser; current demonstration values survive language changes. Chapter 9 contains the first demonstration: the
-real 2×2 singular value decomposition (SVD).
+Nine chapter links are present. The interface defaults to German (Deutsch), with an English option under the supplied ALA Lab logo. Language preference is saved in the browser; current demonstration values survive language changes. Chapter 4 demonstrates the four fundamental subspaces of a real 2×2 matrix; Chapter 9 demonstrates its singular value decomposition (SVD).
 
 ## Publish via GitHub Pages
 
@@ -34,6 +33,7 @@ with Node.js installed:
 ```bash
 node tests/svd.test.cjs
 node tests/i18n.test.cjs
+node tests/subspaces.test.cjs
 ```
 
 ## Project structure
@@ -45,9 +45,11 @@ assets/ALA_Lab.webp    Supplied logo (original image)
 js/app.js              Chapter registry, language switch and hash-based navigation
 js/i18n.js             German and English interface translations
 js/linalg.js           Reusable 2×2 matrix operations and real SVD
+js/demos/subspaces.js  Chapter 4 fundamental subspaces
 js/demos/svd.js        Chapter 9 demonstration and SVG plots
 tests/svd.test.cjs     Numerical regression tests
 tests/i18n.test.cjs    Bilingual interface/state regression checks
+tests/subspaces.test.cjs  Subspace mathematics and interface checks
 .nojekyll              Serve static files without Jekyll processing
 ```
 
@@ -66,7 +68,7 @@ chapters[0].demos.push({
 ```
 
 A chapter can have multiple demonstrations, and each gets a hash-based URL. Add matching German and English keys (for example vectorAddition) to js/i18n.js and use the mount signature (root, translations, state) for new demonstrations.
-Chapters 1–8 are placeholders rather than assumed syllabus titles.
+Chapters 1–3 and 5–8 are placeholders rather than assumed syllabus titles.
 
 ## SVD demonstration
 
@@ -79,3 +81,7 @@ and singular matrices are supported. Input values are limited to ±100 for the
 educational interface. Matrix factors are rounded for display; calculations
 use full floating-point precision. Reported rank is numerical, using a relative
 threshold of 10⁻¹⁰. The factors can be non-unique.
+
+## Fundamental subspaces (Chapter 4)
+
+Two coordinate systems show the kernel in the domain and image in the codomain. Optional overlays show the row space and left null space, respectively. Each space is shown as a point, line or plane with a rounded orthonormal basis and dimension. The rank–nullity theorem is evaluated live. Numerical rank uses the same relative 10⁻¹⁰ cutoff as Chapter 9.

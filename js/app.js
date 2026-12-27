@@ -2,6 +2,7 @@
 (function(){
   "use strict";
   const chapters=Array.from({length:9},(_,i)=>({id:i+1,demos:[]}));
+  chapters[3].demos.push({id:"subspaces",titleKey:"subspacesTitle",mount:window.Demos.subspaces,state:{}});
   chapters[8].demos.push({id:"svd",titleKey:"title",mount:window.Demos.svd,state:{}});
   const nav=document.getElementById("chapters"), view=document.getElementById("view");
   const languageButtons=[...document.querySelectorAll("[data-lang]")];

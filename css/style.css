@@ -56,3 +56,23 @@ h2{font-size:20px;letter-spacing:-.2px}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #171717;outline-offset:3px}
 @media(max-width:900px){.shell{grid-template-columns:205px minmax(0,1fr)}.sidebar{padding:25px 14px}.language-control button{font-size:13px;padding:8px 6px}main{padding:28px 18px}.input-card,.diagram-card,.matrix-card{padding:15px}.chapter-link{font-size:14px}}
 @media(max-width:620px){.shell{display:block}.sidebar{position:static;height:auto;padding:17px 14px}.brand{max-width:200px;margin:0 auto 12px}.language-control{max-width:260px;margin:0 auto 14px;padding-bottom:10px;width:100%}.nav-title{display:block;font-size:11px;margin-bottom:6px}.chapter-group,.chapter-group:last-child{border:0}.chapter-group:has(.chapter-link.active){grid-column:1/-1}.chapter-link{font-size:13px;padding:9px;background:#fff48d}.chapter-link.active{background:#171717}.demo-link{margin:3px 0;padding:5px 9px}.sidebar-footer{display:none}main{padding:21px 10px}.intro{font-size:15px}.diagram-card{padding:12px 8px}.input-card{gap:15px}.matrix-head h2{font-size:18px}.stage .stage-note{min-height:28px}}
+
+/* Chapter 4: paired fundamental-subspace diagrams. */
+.space-options{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:12px 0 16px;margin:0 0 4px;border-top:1px solid var(--line)}
+.space-options .toggle{font-size:14px;white-space:normal}
+.space-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
+.space-stage{padding:16px;min-width:0;display:flex;flex-direction:column}
+.space-stage h3{font-size:18px;margin-bottom:4px}
+.space-stage .stage-note{font-size:13px;min-height:0}
+.space-stage svg{max-height:330px;max-width:330px;align-self:center;margin:6px 0 9px}
+.space-summaries{display:grid;gap:9px}
+.space-summary{border-left:4px solid var(--space-color);padding:9px 10px;background:#fff;min-width:0}
+.space-summary-head{display:flex;align-items:baseline;justify-content:space-between;gap:7px;flex-wrap:wrap;font-size:14px}
+.space-summary-head .math{color:var(--space-color);margin-left:3px}
+.space-dim{font-size:12px;font-weight:700;color:#4c4c4c}
+.space-shape,.space-basis{font-size:12px;color:#4c4c4c;margin-top:4px;overflow-wrap:anywhere}
+.space-basis .math{color:#171717}
+.space-orth{margin-top:12px;font-size:12px;color:#4c4c4c}
+.space-equation{font-size:29px;font-weight:700;padding:6px 0 0}
+@media(max-width:850px){.space-grid{gap:8px}.space-stage{padding:10px}.space-stage h3{font-size:16px}.space-summary{padding:7px 8px}.space-summary-head{font-size:13px}}
+@media(max-width:620px){.space-grid{grid-template-columns:1fr}.space-options{gap:10px}.space-stage svg{width:100%;max-width:310px}.space-stage{padding:12px}}

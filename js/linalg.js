@@ -86,7 +86,15 @@
     return {image,lambda:projection/length,isEigen:Math.abs(cross)<=tolerance*out+floor,
       zero,angle:zero?null:Math.atan2(Math.abs(cross),projection)*180/Math.PI};
   }
-  const api={identity,transpose,apply,multiply,det,norm,clean,svd2,fundamentalSpaces,eigen2,eigenProbe};
+  // ||A||₂ = max_{||x||₂=1} ||Ax||₂ = sqrt(µ_max(AᵀA)).
+  function spectralNorm2(A){
+    const {VT,singularValues:[s1,s2]}=svd2(A);
+    const allDirections=s1===0||Math.abs(s1-s2)<=64*Number.EPSILON*s1;
+    const maximizer=allDirections?[1,0]:VT[0].map(clean);
+    return {value:s1,minimum:s2,muMax:s1*s1,muMin:s2*s2,gram:multiply(transpose(A),A),
+      maximizer,image:apply(A,maximizer),allDirections};
+  }
+  const api={identity,transpose,apply,multiply,det,norm,clean,svd2,fundamentalSpaces,eigen2,eigenProbe,spectralNorm2};
   if (typeof module!=="undefined" && module.exports) module.exports=api;
   else root.LA=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

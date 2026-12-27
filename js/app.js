@@ -3,13 +3,14 @@
   "use strict";
   const chapters=Array.from({length:9},(_,i)=>({id:i+1,demos:[]}));
   chapters[3].demos.push({id:"subspaces",titleKey:"subspacesTitle",mount:window.Demos.subspaces,state:{}});
-  chapters[8].demos.push({id:"svd",titleKey:"title",mount:window.Demos.svd,state:{}});
+  chapters[8].demos.push({id:"svd",titleKey:"title",navTitleKey:"geometry",mount:window.Demos.svd,state:{}});
   const nav=document.getElementById("chapters"), view=document.getElementById("view");
   const languageButtons=[...document.querySelectorAll("[data-lang]")];
   let lang="de";
   try{if(localStorage.getItem("ala-lab-language")==="en")lang="en";}catch{}
   let activeChapter=null;
   const label=(demo,t)=>t[demo.titleKey]||demo.title||demo.id;
+  const chapterLabel=(chapter,t)=>t.chapterTitles[chapter.id-1];
   function currentChapter(){
     const match=location.hash.match(/^#chapter-([1-9])(?:\/([\w-]+))?$/);
     return {chapter:chapters[(match?Number(match[1]):9)-1],demoId:match?.[2]};
@@ -27,15 +28,15 @@
     languageButtons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===lang)));
     const {chapter,demoId}=currentChapter();
     const demo=chapter.demos.find(d=>d.id===demoId)||chapter.demos[0];
-    nav.innerHTML=chapters.map(c=>'<div class="chapter-group"><a class="chapter-link '+(c.id===chapter.id?'active':'')+'" href="#chapter-'+c.id+'" '+(c.id===chapter.id?'aria-current="page"':'')+'><span>'+t.chapter+' '+c.id+'</span><span class="chapter-chevron" aria-hidden="true">›</span></a>'+(c.id===chapter.id?c.demos.map(d=>'<a class="demo-link '+(demo===d?'selected':'')+'" href="#chapter-'+c.id+'/'+d.id+'" '+(demo===d?'aria-current="location"':'')+'>'+label(d,t)+'</a>').join(''):'')+'</div>').join('');
+    nav.innerHTML=chapters.map(c=>'<div class="chapter-group"><a class="chapter-link '+(c.id===chapter.id?'active':'')+'" href="#chapter-'+c.id+'" '+(c.id===chapter.id?'aria-current="page"':'')+' aria-label="'+t.chapter+' '+c.id+': '+chapterLabel(c,t)+'"><span class="chapter-index">'+c.id+'</span><span class="chapter-name">'+chapterLabel(c,t)+'</span><span class="chapter-chevron" aria-hidden="true">›</span></a>'+(c.id===chapter.id?c.demos.map(d=>'<a class="demo-link '+(demo===d?'selected':'')+'" href="#chapter-'+c.id+'/'+d.id+'" '+(demo===d?'aria-current="location"':'')+'>'+(t[d.navTitleKey]||label(d,t))+'</a>').join(''):'')+'</div>').join('');
     const key=lang+':'+chapter.id+':'+(demo?.id||'');
     if(activeChapter===key)return;
     activeChapter=key;
-    view.innerHTML='<div class="breadcrumb">'+t.chapter+' '+chapter.id+(demo?' <span>/</span> '+t.demo+' '+(chapter.demos.indexOf(demo)+1):'')+'</div><div id="demo-view"></div>';
+    view.innerHTML='<div class="breadcrumb">'+t.chapter+' '+chapter.id+': '+chapterLabel(chapter,t)+(demo?' <span>/</span> '+t.demo+' '+(chapter.demos.indexOf(demo)+1):'')+'</div><div id="demo-view"></div>';
     const target=document.getElementById("demo-view");
     if(demo){demo.state ||= {};demo.mount(target,t,demo.state);}
-    else target.innerHTML='<section class="empty"><h1>'+t.chapter+' '+chapter.id+'</h1><p>'+t.empty+'</p><a class="primary-link" href="#chapter-9/svd">'+t.explore+' <span aria-hidden="true">→</span></a></section>';
-    document.title=(demo?label(demo,t):t.chapter+' '+chapter.id)+' · ALA Lab';
+    else target.innerHTML='<section class="empty"><h1>'+chapterLabel(chapter,t)+'</h1><p>'+t.empty+'</p><a class="primary-link" href="#chapter-9/svd">'+t.explore+' <span aria-hidden="true">→</span></a></section>';
+    document.title=(demo?label(demo,t):chapterLabel(chapter,t))+' · ALA Lab';
   }
   languageButtons.forEach(button=>button.addEventListener("click",()=>{
     const chosen=button.dataset.lang;

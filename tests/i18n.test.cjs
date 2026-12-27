@@ -4,6 +4,9 @@ assert.deepEqual(Object.keys(messages.de).sort(),Object.keys(messages.en).sort()
 assert.equal(get('unknown'),messages.de);
 assert.equal(messages.de.presets.length,7);
 assert.equal(messages.en.presets.length,7);
+assert.deepEqual(messages.de.chapterTitles,["Eigenvektoren","Orthogonale Matrizen","Anwendung: Kovarianz in Daten","Von Matrizen erzeugte Vektorräume","Anwendung: Lineare Regression","Basistransformationen","Normen, Distanzen und Ähnlichkeitsmasse","Anwendung: Recommender-Systeme","Singulärwertzerlegung"]);
+assert.equal(messages.en.chapterTitles.length,9);
+assert.equal(messages.de.rankNullity,"Rangsatz");
 global.window={LA:require('../js/linalg.js'),I18N:{get}};
 require('../js/demos/svd.js');
 // Minimal DOM harness for event/state and markup checks, not visual testing.

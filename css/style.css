@@ -76,3 +76,12 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #1717
 .space-equation{font-size:29px;font-weight:700;padding:6px 0 0}
 @media(max-width:850px){.space-grid{gap:8px}.space-stage{padding:10px}.space-stage h3{font-size:16px}.space-summary{padding:7px 8px}.space-summary-head{font-size:13px}}
 @media(max-width:620px){.space-grid{grid-template-columns:1fr}.space-options{gap:10px}.space-stage svg{width:100%;max-width:310px}.space-stage{padding:12px}}
+
+/* Chapter titles follow the lecture notes, with wrapping for long German names. */
+.chapter-link{display:grid;grid-template-columns:21px minmax(0,1fr) 13px;align-items:start;gap:7px;padding:11px 7px;font-size:14px}
+.chapter-index{font-variant-numeric:tabular-nums;font-weight:700;line-height:1.4}
+.chapter-name{overflow-wrap:break-word;line-height:1.4}
+.chapter-chevron{font-size:19px;align-self:center;justify-self:end}
+.space-summary-head .math{display:inline-block}
+@media(max-width:900px){.chapter-link{grid-template-columns:16px minmax(0,1fr) 10px;gap:4px;font-size:13px;padding:10px 5px}}
+@media(max-width:620px){#chapters{grid-template-columns:repeat(2,minmax(0,1fr))}.chapter-link{height:100%;font-size:12px;min-height:42px;padding:8px 6px;grid-template-columns:16px minmax(0,1fr) 10px}.chapter-group:has(.chapter-link.active) .chapter-link{height:auto}}

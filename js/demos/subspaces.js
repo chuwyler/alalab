@@ -4,10 +4,10 @@
   const {fundamentalSpaces,det}=window.LA;
   const presets=[[[2,1],[-1,-.5]],[[1,0],[0,1]],[[-1,0],[0,1]],[[1,1],[0,1]],[[0,0],[0,0]],[[0,0],[2,1]]];
   const specs={
-    kernel:{symbol:"ker(A)",key:"kernelName",color:"#c21a78",fill:"#c21a78",secondary:false},
-    image:{symbol:"im(A)",key:"imageName",color:"#2466a8",fill:"#73b5ef",secondary:false},
-    rowSpace:{symbol:"im(Aᵀ)",key:"rowName",color:"#ba7900",fill:"#ba7900",secondary:true},
-    leftNullSpace:{symbol:"ker(Aᵀ)",key:"leftName",color:"#245c93",fill:"#245c93",secondary:true}
+    kernel:{symbol:"N(A) = ker(A)",key:"kernelName",color:"#c21a78",fill:"#c21a78",secondary:false},
+    image:{symbol:"C(A) = im(A)",key:"imageName",color:"#2466a8",fill:"#73b5ef",secondary:false},
+    rowSpace:{symbol:"R(A) = C(Aᵀ)",key:"rowName",color:"#ba7900",fill:"#ba7900",secondary:true},
+    leftNullSpace:{symbol:"LN(A) = ker(Aᵀ)",key:"leftName",color:"#245c93",fill:"#245c93",secondary:true}
   };
   const fmt=x=>Number(x.toPrecision(4)).toString().replace("-","−");
   const vector=v=>"("+v.map(fmt).join(", ")+")";
@@ -61,7 +61,7 @@
         <section class="stage space-stage"><h3>${t.domain}</h3><div class="stage-note">${t.domainNote}</div><svg id="domain-plot" viewBox="0 0 320 320" role="img"></svg><div id="domain-summary" class="space-summaries"></div><p id="domain-orth" class="space-orth" hidden>${t.domainOrth}</p></section>
         <section class="stage space-stage"><h3>${t.codomain}</h3><div class="stage-note">${t.codomainNote}</div><svg id="codomain-plot" viewBox="0 0 320 320" role="img"></svg><div id="codomain-summary" class="space-summaries"></div><p id="codomain-orth" class="space-orth" hidden>${t.codomainOrth}</p></section>
       </div><p class="note">${t.spaceLegend}</p></section>
-      <section class="card matrix-card"><div class="matrix-head"><h2>${t.rankNullity}</h2><span class="math">dim ker(A) + dim im(A) = 2</span></div><div id="rank-equation" class="space-equation math"></div><p class="insight">${t.rankNullityNote}</p><div id="space-readout" class="readout"></div><p id="space-insight" class="insight"></p><p class="note">${t.subspaceTol}</p></section>`;
+      <section class="card matrix-card"><div class="matrix-head"><h2>${t.rankNullity}</h2><span class="math">dim(V) = dim(ker(f)) + dim(im(f))</span></div><div id="rank-equation" class="space-equation math"></div><p class="insight">${t.rankNullityNote}</p><div id="space-readout" class="readout"></div><p id="space-insight" class="insight"></p><p class="note">${t.subspaceTol}</p></section>`;
     const $=id=>root.querySelector("#"+id),inputs=["a11","a12","a21","a22"].map($),buttons=[...root.querySelectorAll("[data-preset]")];
     function render(){
       const spaces=fundamentalSpaces(current),r=spaces.rank;
@@ -72,7 +72,7 @@
       $("domain-summary").innerHTML=domain.map(({basis,spec})=>summary(basis,spec,t)).join("");
       $("codomain-summary").innerHTML=codomain.map(({basis,spec})=>summary(basis,spec,t)).join("");
       $("domain-orth").hidden=!state.row;$("codomain-orth").hidden=!state.left;
-      $("rank-equation").textContent=`${2-r} + ${r} = 2`;
+      $("rank-equation").textContent=`2 = ${2-r} + ${r}`;
       $("space-readout").innerHTML=`<span>${t.rank} = <strong>${r}</strong></span><span>det(A) = <strong>${fmt(det(current))}</strong></span>`;
       $("space-insight").textContent=[t.spaceRankZero,t.spaceRankOne,t.spaceRankTwo][r];
       buttons.forEach((b,i)=>b.setAttribute("aria-pressed",String(current.flat().every((x,k)=>x===presets[i].flat()[k]))));

@@ -68,7 +68,7 @@ chapters[0].demos.push({
 ```
 
 A chapter can have multiple demonstrations, and each gets a hash-based URL. Add matching German and English keys (for example vectorAddition) to js/i18n.js and use the mount signature (root, translations, state) for new demonstrations.
-Chapters 1–3 and 5–8 are placeholders rather than assumed syllabus titles.
+Chapters 1–9 use the titles of the course script, *Anwendungen der linearen Algebra in der Data Science* (Cédric Huwyler, Version 2026, last update 24 August 2026). Chapters 1–3 and 5–8 do not yet contain demonstrations. German mathematical terms and notation follow sections 4.1–4.3, 9.2, 9.6 and 9.7; the supplied PDF is not redistributed.
 
 ## SVD demonstration
 

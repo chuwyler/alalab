@@ -2,9 +2,11 @@
 (function(){
   "use strict";
   const {apply,orthogonalMatrix2,orthogonality2,vectorPairMetrics,svd2,norm}=window.LA;
-  const pink="#c21a78",blue="#468ac6",gold="#ba7900",limit=1.5,initialVectors=[[1.1,.3],[.25,1.2]];
+  const pink="#c21a78",blue="#468ac6",gold="#ba7900",initialAngles=[15,78];
   const initialMatrix=[[.8,-.6],[.6,.8]],shear=[[1,1],[0,1]],tau=2*Math.PI,tolerance=1e-10;
   const fmt=x=>x===null?"—":Number((Math.abs(x)<1e-12?0:x).toPrecision(5)).toString().replace(/-/g,"−");
+  const angleOf=v=>norm(v)>0?((Math.atan2(v[1],v[0])*180/Math.PI+360)%360):0;
+  const unit=angle=>[Math.cos(angle*Math.PI/180),Math.sin(angle*Math.PI/180)].map(window.LA.clean);
   const vec=v=>"("+v.map(fmt).join(", ")+")";
   const mathV=i=>`<math class="vector-symbol"><msub><mover accent="true"><mi>v</mi><mo>→</mo></mover><mn>${i+1}</mn></msub></math>`;
   const vectorLabel=(i,image=false)=>(image?"A":"")+mathV(i);
@@ -72,7 +74,7 @@
   const approxEqual=(a,b)=>a!==null&&b!==null&&Math.abs(a-b)<=1e-8*Math.max(1,Math.abs(a),Math.abs(b));
   function mount(root,t,state={}){
     t=t||window.I18N.get("de");
-    let A=state.matrix||initialMatrix.map(row=>row.slice()),vectors=(state.vectors||initialVectors).map(v=>v.slice()),info,extent,drag=null;
+    let A=state.matrix||initialMatrix.map(row=>row.slice()),angles=(state.angles||state.vectors?.map(angleOf)||initialAngles).slice(),vectors=angles.map(unit),info,extent,drag=null;
     const inputIds=["ortho-a11","ortho-a12","ortho-a21","ortho-a22"];
     const metrics=[
       ["length1",`${t.orthoLength} ${mathV(0)}`,m=>m.lengths[0],""],
@@ -96,16 +98,14 @@
        <div class="matrix-head"><h2>${t.orthoGeometry}</h2><span class="math">${t.orthoSharedScale}</span></div><p class="intro">${t.orthoDrag}</p>
        <div class="ortho-plot-grid"><section class="stage ortho-stage"><h3>${t.orthoOriginal}</h3><svg id="ortho-original" viewBox="0 0 360 360" role="img"></svg></section><section class="stage ortho-stage"><h3>${t.orthoImage}</h3><svg id="ortho-image" viewBox="0 0 360 360" role="img"></svg></section></div>
        <div class="legend ortho-legend"><span><i style="background:${pink}"></i>${mathV(0)}, ${vectorLabel(0,true)}</span><span><i style="background:${gold}"></i>${mathV(1)}, ${vectorLabel(1,true)}</span><span><i class="ortho-distance-key"></i>${t.orthoDistance}</span><span><i class="disk"></i>${t.orthoUnit}</span><span id="ortho-axis-key" hidden><i class="ortho-axis-key"></i>${t.orthoAxis}</span></div>
-       <div class="ortho-vector-controls">${vectors.map((v,i)=>`<div class="ortho-vector-control" style="--vector-color:${i?gold:pink}"><h3>${mathV(i)} <span class="subtle" id="ortho-vector${i}"></span></h3>${v.map((x,j)=>`<label for="ortho-v${i}${j}">x${j+1}<input type="range" min="-${limit}" max="${limit}" step=".01" id="ortho-v${i}${j}" value="${x}"><span id="ortho-v${i}${j}-value">${fmt(x)}</span></label>`).join("")}</div>`).join("")}<button id="ortho-reset" class="preset" type="button">${t.orthoReset}</button></div>
+       <div class="ortho-vector-controls">${angles.map((a,i)=>`<div class="ortho-vector-control" style="--vector-color:${i?gold:pink}"><h3>${mathV(i)} <span class="subtle" id="ortho-vector${i}"></span></h3><label for="ortho-angle${i}">${t.orthoDirection}<input type="range" min="0" max="360" step=".1" id="ortho-angle${i}" value="${a}"><span id="ortho-angle${i}-value">${fmt(a)}°</span></label></div>`).join("")}<button id="ortho-reset" class="preset" type="button">${t.orthoReset}</button></div>
        <div class="ortho-table-wrap"><table class="ortho-table"><thead><tr><th>${t.orthoProperty}</th><th>${t.orthoBefore}</th><th>${t.orthoAfter}</th><th>${t.orthoPreservation}</th></tr></thead><tbody>${metrics.map(([key,name])=>`<tr><th scope="row">${name}</th><td id="ortho-${key}-before"></td><td id="ortho-${key}-after"></td><td id="ortho-${key}-status" class="ortho-metric-status"></td></tr>`).join("")}</tbody></table></div><p class="note">${t.orthoMetricNote}</p>
       </section>
       <section class="card matrix-card"><div class="matrix-head"><h2>${t.orthoBranches}</h2><span class="math">O(2)</span></div><div class="ortho-formula-grid"><div><h3>${t.orthoRotation}</h3><div class="math">A₁(θ) = ${matrixHTML([["cos θ","−sin θ"],["sin θ","cos θ"]])}</div></div><div><h3>${t.orthoReflection}</h3><div class="math">A₂(θ) = ${matrixHTML([["cos θ","sin θ"],["sin θ","−cos θ"]])}</div></div></div><p class="note">${t.orthoBranchNote}</p></section>`;
     const $=id=>root.querySelector("#"+id),inputs=inputIds.map($),original=$("ortho-original"),image=$("ortho-image");
     function updateVectors(){
-      if(!drag){
-        const points=[...vectors,[vectors[0][0]+vectors[1][0],vectors[0][1]+vectors[1][1]]];
-        extent=1.15*Math.max(1.5,svd2(A).singularValues[0],...points.flat().map(Math.abs),...points.map(v=>apply(A,v)).flat().map(Math.abs));
-      }
+      vectors=angles.map(unit);
+      state.angles=angles.slice();
       state.vectors=vectors.map(v=>v.slice());
       plot(original,A,vectors,extent,false,t,info);plot(image,A,vectors,extent,true,t,info);
       const before=vectorPairMetrics(...vectors),after=vectorPairMetrics(...vectors.map(v=>apply(A,v)));
@@ -118,12 +118,14 @@
       }
       vectors.forEach((v,i)=>{
         $("ortho-vector"+i).textContent=vec(v);
-        v.forEach((x,j)=>{$("ortho-v"+i+j).value=x;$("ortho-v"+i+j+"-value").textContent=fmt(x);});
+        $("ortho-angle"+i).value=angles[i];$("ortho-angle"+i+"-value").textContent=fmt(angles[i])+"°";
       });
     }
     function render(){
       state.matrix=A.map(r=>r.slice());
       info=orthogonality2(A,tolerance);
+      // Fixed shared scale for every direction, including the parallelogram sum.
+      extent=2.15*Math.max(1,svd2(A).singularValues[0]);
       const status=$("ortho-status");status.setAttribute("data-orthogonal",String(info.orthogonal));status.textContent=info.orthogonal?t.orthoYes:t.orthoNo;
       $("ortho-deviation").textContent="max |(AᵀA − I)ᵢⱼ| = "+(info.error===0?"0":info.error.toExponential(2));
       $("ortho-gram").innerHTML=matrixHTML(info.gram);$("ortho-equals").textContent=info.orthogonal?"≈":"≠";
@@ -144,15 +146,15 @@
     inputs.forEach(el=>el.addEventListener("input",read));
     $("ortho-random").addEventListener("click",()=>setMatrix(orthogonalMatrix2(Math.random()*tau,Math.random()<.5?1:-1).map(row=>row.map(x=>Number(x.toFixed(12))))));
     $("ortho-shear").addEventListener("click",()=>setMatrix(shear));
-    $("ortho-reset").addEventListener("click",()=>{vectors=initialVectors.map(v=>v.slice());updateVectors();});
-    vectors.forEach((v,i)=>v.forEach((_,j)=>$("ortho-v"+i+j).addEventListener("input",()=>{vectors[i][j]=Number($("ortho-v"+i+j).value);updateVectors();})));
+    $("ortho-reset").addEventListener("click",()=>{angles=initialAngles.slice();updateVectors();});
+    angles.forEach((_,i)=>$("ortho-angle"+i).addEventListener("input",()=>{angles[i]=Number($("ortho-angle"+i).value);updateVectors();}));
     function coord(event){
       const ctm=original.getScreenCTM();if(!ctm)return null;const p=original.createSVGPoint();p.x=event.clientX;p.y=event.clientY;return p.matrixTransform(ctm.inverse());
     }
     function move(event){
       const q=coord(event);if(!q||!drag)return;
-      const k=155/extent,clip=x=>Math.max(-limit,Math.min(limit,x));
-      vectors[drag.index]=[clip((q.x-180)/k),clip((180-q.y)/k)].map(x=>Math.round(x*100)/100);
+      const d=[q.x-180,180-q.y];if(Math.hypot(...d)<2)return;
+      angles[drag.index]=Math.round(angleOf(d)*10)/10;
       updateVectors();
     }
     original.addEventListener("pointerdown",event=>{

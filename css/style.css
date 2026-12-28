@@ -207,7 +207,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #1717
 .ortho-vector-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:14px;align-items:center;margin:18px 0}
 .ortho-vector-control{border-left:3px solid var(--vector-color);padding:8px 10px;background:#f7f7f6;min-width:0}
 .ortho-vector-control h3{font-size:14px;margin:0 0 6px}
-.ortho-vector-control label{display:grid;grid-template-columns:18px minmax(0,1fr) 37px;align-items:center;gap:6px;font-size:12px}
+.ortho-vector-control label{display:grid;grid-template-columns:auto minmax(0,1fr) 48px;align-items:center;gap:6px;font-size:12px}
 .ortho-vector-control input{width:100%;accent-color:var(--vector-color)}
 .ortho-vector-control label span{text-align:right;font-variant-numeric:tabular-nums}
 .ortho-table-wrap{overflow-x:auto}

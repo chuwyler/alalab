@@ -72,17 +72,21 @@ for(const sign of [1,-1]){
   if(sign===-1){assert.match(h.ensure('ortho-image').innerHTML,/data-reflection-axis/);assert.match(h.ensure('ortho-kind-note').textContent,/22.5/);}
 }
 Math.random=oldRandom;
-h.ensure('ortho-v00').value='0';h.ensure('ortho-v00').events.input();
-h.ensure('ortho-v01').value='0';h.ensure('ortho-v01').events.input();
-assert.equal(h.ensure('ortho-angle-status').attrs['data-match'],'undefined');
-assert.equal(h.ensure('ortho-angle-before').textContent,'—');
-h.ensure('ortho-reset').events.click();
+assert.doesNotMatch(h.root.markup,/ortho-v00|ortho-v01|ortho-v10|ortho-v11/);
+h.ensure('ortho-angle0').value='90';h.ensure('ortho-angle0').events.input();
+h.ensure('ortho-angle1').value='180';h.ensure('ortho-angle1').events.input();
+assert.deepEqual(state.vectors,[[0,1],[-1,0]]);
+state.vectors.forEach(v=>close(LA.norm(v),1));
+assert.equal(h.ensure('ortho-length1-before').textContent,'1');
+assert.equal(h.ensure('ortho-length2-before').textContent,'1');
+h.ensure('ortho-reset').events.click();assert.deepEqual(state.angles,[15,78]);
 const svg=h.ensure('ortho-original'),handle=svg.innerHTML.match(/data-vector="0" cx="([^"]+)" cy="([^"]+)"/);
 const x=Number(handle[1]),y=Number(handle[2]);
 svg.events.pointerdown({button:0,pointerId:5,clientX:x,clientY:y,preventDefault(){}});
 assert.equal(svg.captured,5);
 svg.events.pointermove({pointerId:5,clientX:x-15,clientY:y+10});
-assert.notDeepEqual(state.vectors[0],[1.1,.3]);
+assert.notEqual(state.angles[0],15);
+state.vectors.forEach(v=>close(LA.norm(v),1));
 svg.events.pointerup({pointerId:5});
 const saved=JSON.stringify(state);
 h=harness();window.Demos.orthogonalMatrices(h.root,messages.en,state);

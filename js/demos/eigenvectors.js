@@ -65,15 +65,36 @@
     if(distances[0].d>5)return [];
     return distances.filter(x=>x.d<=5&&x.d<=distances[0].d+.4).map(x=>x.e);
   }
-  function showHover(svg,info,show,event){
+  function eigenEffect(e,t){
+    const magnitude=Math.abs(e.re),factor=fmt(magnitude);
+    if(e.re===0)return t.eigenHoverZero;
+    if(e.re===1)return t.eigenHoverIdentity;
+    if(e.re===-1)return t.eigenHoverReverse;
+    const key=e.re>0?(magnitude>1?"eigenHoverStretch":"eigenHoverShorten"):(magnitude>1?"eigenHoverReverseStretch":"eigenHoverReverseShorten");
+    return t[key].replace("{factor}",factor).replace("{lambda}",fmt(e.re));
+  }
+  function wrapWords(value,limit=42){
+    const lines=[];let line="";
+    for(const word of value.split(/\s+/)){
+      if(line&&line.length+word.length+1>limit){lines.push(line);line=word;}
+      else line+=(line?" ":"")+word;
+    }
+    if(line)lines.push(line);
+    return lines;
+  }
+  function showHover(svg,info,show,event,t){
     const tip=svg.querySelector("[data-eigen-tooltip]");if(!tip)return;
     const q=event?svgPoint(svg,event):null,values=hoverFactors(info,show,q);
     if(!values.length){tip.setAttribute("visibility","hidden");return;}
-    const label=values.map(e=>"× "+fmt(e.re)).join("  /  "),width=12+label.length*5.35;
+    const descriptions=values.map(e=>(values.length>1?"λ = "+fmt(e.re)+": ":"")+eigenEffect(e,t));
+    const lines=descriptions.flatMap(description=>wrapWords(description));
+    const width=Math.min(310,12+Math.max(...lines.map(s=>s.length))*5.6),height=10+lines.length*12;
     const x=Math.max(3,Math.min(317-width,q.x+9));
-    const y=Math.max(3,Math.min(301,q.y-21));
-    tip.querySelector("rect").setAttribute("width",width);
-    tip.querySelector("text").textContent=label;
+    const y=q.y-height-9>=3?q.y-height-9:Math.max(3,Math.min(317-height,q.y+9));
+    const rect=tip.querySelector("rect");rect.setAttribute("width",width);rect.setAttribute("height",height);
+    // All strings originate from the local translation table and formatted numeric values.
+    tip.querySelector("text").innerHTML=lines.map((line,i)=>`<tspan x="6" y="${12+i*12}">${line.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</tspan>`).join("");
+    tip.setAttribute("data-tooltip-text",descriptions.join(" | "));
     tip.setAttribute("transform",`translate(${x} ${y})`);
     tip.setAttribute("visibility","visible");
   }
@@ -89,7 +110,8 @@
     return best;
   }
   function samples(info,show,step){
-    const points=[];for(let x=-2;x<=2;x+=step)for(let y=-2;y<=2;y+=step)points.push([x,y]);
+    const limit=step===.5?2.5:2;
+    const points=[];for(let x=-limit;x<=limit;x+=step)for(let y=-limit;y<=limit;y+=step)points.push([x,y]);
     if(show&&info.kind!=="complex"&&info.kind!=="scalar"){
       // Ensure genuinely on-line samples even when a nearby grid point is not an eigenvector.
       for(const [i,e] of info.values.entries())for(const a of [-2.2,-1.1,1.1,2.2]){
@@ -215,10 +237,10 @@
       if(Math.hypot(dx,dy)<2)return;angle=degrees(Math.atan2(dy,dx));updateProbe();
     }
     probeSvg.addEventListener("pointerdown",event=>{if(event.button!==0||pointer!==null)return;pointer=event.pointerId;probeSvg.setPointerCapture(pointer);pointerAngle(event);event.preventDefault();});
-    const end=event=>{if(event.pointerId===pointer)pointer=null;if(event.type==="pointercancel")showHover(probeSvg,info,state.show,null);};
+    const end=event=>{if(event.pointerId===pointer)pointer=null;if(event.type==="pointercancel")showHover(probeSvg,info,state.show,null,t);};
     probeSvg.addEventListener("pointerup",end);probeSvg.addEventListener("pointercancel",end);probeSvg.addEventListener("lostpointercapture",end);
     for(const svg of [$("overlay-field"),probeSvg]){
-      const move=event=>showHover(svg,info,state.show,event);
+      const move=event=>showHover(svg,info,state.show,event,t);
       svg.addEventListener("pointermove",svg===probeSvg?event=>{
         // The probe has a separate drag listener; it redraws the SVG before hover.
         if(event.pointerId===pointer)pointerAngle(event);
@@ -226,8 +248,8 @@
       }:move);
       svg.addEventListener("pointerenter",move);
       if(svg!==probeSvg)svg.addEventListener("pointerdown",move);
-      svg.addEventListener("pointerleave",()=>showHover(svg,info,state.show,null));
-      if(svg!==probeSvg)svg.addEventListener("pointercancel",()=>showHover(svg,info,state.show,null));
+      svg.addEventListener("pointerleave",()=>showHover(svg,info,state.show,null,t));
+      if(svg!==probeSvg)svg.addEventListener("pointercancel",()=>showHover(svg,info,state.show,null,t));
     }
     render();
   }

@@ -90,19 +90,20 @@ assert.match(overlay,/<g data-eigen-tooltip visibility="hidden" pointer-events="
 assert.match(overlay,/<line[^>]*data-eigenspace="line"[^>]*opacity="\.3"/);
 assert.doesNotMatch(overlay,/<title>|<text[^>]*data-eigen-factor=/);
 const hover=(svg,x,y,event='pointermove')=>svg.events[event]({clientX:x,clientY:y,pointerId:99});
-const label=svg=>svg.querySelector('[data-eigen-tooltip]').querySelector('text').textContent;
+const label=svg=>svg.querySelector('[data-eigen-tooltip]').attrs['data-tooltip-text'];
 for(const e of eigen2(state.matrix).values){
   const [x,y]=e.basis[0];
   // All points on the line, including gaps in the dash pattern, trigger immediately.
   for(const a of [-95,-43,17,69]){
     hover(fieldSvg,160+a*x,160-a*y);
     assert.equal(tip.attrs.visibility,'visible');
-    assert.equal(label(fieldSvg),'× '+Number(e.re.toPrecision(5)));
+    assert.equal(label(fieldSvg),'Jeder Vektor bleibt parallel zu sich und wird um den Faktor '+Number(e.re.toPrecision(5))+' verlängert.');
+    assert.match(tip.querySelector('text').innerHTML,/<tspan/);
   }
   hover(fieldSvg,160+45*x+3*y,160-45*y+3*x);
   assert.equal(tip.attrs.visibility,'visible');
 }
-hover(fieldSvg,160,160);assert.match(label(fieldSvg),/× 3/);assert.match(label(fieldSvg),/× 2/);
+hover(fieldSvg,160,160);assert.match(label(fieldSvg),/λ = 3:.*Faktor 3/);assert.match(label(fieldSvg),/λ = 2:.*Faktor 2/);
 hover(fieldSvg,40,160);assert.equal(tip.attrs.visibility,'hidden');
 hover(fieldSvg,160,160,'pointerenter');assert.equal(tip.attrs.visibility,'visible');
 fieldSvg.events.pointerleave();assert.equal(tip.attrs.visibility,'hidden');
@@ -135,7 +136,7 @@ assert.equal(state.dense,true);
 assert.match(h.ensure('field-scale-note').textContent,/0,5 Koordinateneinheiten/);
 checkField(h.ensure('overlay-field').innerHTML,state.matrix,false,.5);
 const denseTails=arrows(h.ensure('overlay-field').innerHTML).filter(m=>m[1]==='original').map(m=>[Number(m[2]),Number(m[3])]);
-for(let x=-2;x<=2;x+=.5)for(let y=-2;y<=2;y+=.5){
+for(let x=-2.5;x<=2.5;x+=.5)for(let y=-2.5;y<=2.5;y+=.5){
   if(x||y)assert.ok(denseTails.some(([px,py])=>Math.hypot(px-(160+x*(130/3)),py-(160-y*(130/3)))<1e-8));
 }
 h.ensure('normalize-arrows').checked=true;h.ensure('normalize-arrows').events.change();
@@ -195,17 +196,24 @@ assert.equal(h.ensure('vector-angle').value,'90');
 assert.match(h.ensure('eigen-case').textContent,/Every nonzero vector/);
 h.ensure('show-eigen').checked=true;h.ensure('show-eigen').events.change();
 const restoredSvg=h.ensure('overlay-field');
-hover(restoredSvg,70,85);assert.equal(label(restoredSvg),'× 2');
+hover(restoredSvg,70,85);assert.equal(label(restoredSvg),'Every vector remains parallel to itself and is stretched by a factor of 2.');
 h.buttons[4].events.click();
-hover(restoredSvg,220,160);assert.equal(label(restoredSvg),'× −1');
-hover(restoredSvg,160,220);assert.equal(label(restoredSvg),'× 1');
+hover(restoredSvg,220,160);assert.match(label(restoredSvg),/retains its length and reverses its orientation/);
+hover(restoredSvg,160,220);assert.match(label(restoredSvg),/remains unchanged/);
 h.buttons[6].events.click();
-hover(restoredSvg,160,220);assert.equal(label(restoredSvg),'× 0');
+hover(restoredSvg,160,220);assert.match(label(restoredSvg),/mapped to the zero vector/);
 h.buttons[8].events.click();
-hover(restoredSvg,70,85);assert.equal(label(restoredSvg),'× 0');
+hover(restoredSvg,70,85);assert.match(label(restoredSvg),/mapped to the zero vector/);
 checkField(restoredSvg.innerHTML,state.matrix,true,.5);
 h.ensure('normalize-arrows').checked=false;h.ensure('normalize-arrows').events.change();
 checkField(restoredSvg.innerHTML,state.matrix,false,.5);
+// Positive and negative fractional eigenvalues correctly describe shortening;
+ // a negative eigenvalue also reverses orientation.
+h.ensure('a11').value='0.5';h.ensure('a22').value='-0.25';h.ensure('a11').events.input();
+hover(restoredSvg,220,160);assert.match(label(restoredSvg),/shortened to 0.5 times its length/);
+hover(restoredSvg,160,220);assert.match(label(restoredSvg),/shortened to 0.25 times its length, and reverses its orientation/);
+h.ensure('a22').value='-3';h.ensure('a22').events.input();
+hover(restoredSvg,160,220);assert.match(label(restoredSvg),/stretched by a factor of 3, and reverses its orientation/);
 h.buttons[5].events.click();hover(restoredSvg,160,160);
 assert.equal(restoredSvg.querySelector('[data-eigen-tooltip]').attrs.visibility,'hidden');
 console.log('Passed immediate eigenspace pointer hover, half-unit sampling and proportional scaling, both normalization modes, bilingual explanation, special-case presets, slider, drag events and state retention.');

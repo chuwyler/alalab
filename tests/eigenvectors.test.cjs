@@ -89,11 +89,12 @@ const fieldSvg=h.ensure('overlay-field'),tip=fieldSvg.querySelector('[data-eigen
 assert.match(overlay,/<g data-eigen-tooltip visibility="hidden" pointer-events="none"/);
 assert.match(overlay,/<line[^>]*stroke-width="5"[^>]*data-eigenspace="line"[^>]*opacity="\.2"/);
 assert.doesNotMatch(overlay,/<title>|<text[^>]*data-eigen-factor=/);
+assert.doesNotMatch(overlay,/<(?:line|rect)[^>]*data-eigenspace[^>]*stroke-dasharray/);
 const hover=(svg,x,y,event='pointermove')=>svg.events[event]({clientX:x,clientY:y,pointerId:99});
 const label=svg=>svg.querySelector('[data-eigen-tooltip]').attrs['data-tooltip-text'];
 for(const e of eigen2(state.matrix).values){
   const [x,y]=e.basis[0];
-  // All points on the line, including gaps in the dash pattern, trigger immediately.
+  // All points on the line, trigger immediately.
   for(const a of [-95,-43,17,69]){
     hover(fieldSvg,160+a*x,160-a*y);
     assert.equal(tip.attrs.visibility,'visible');

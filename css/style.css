@@ -121,7 +121,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #1717
 .eigen-field-explanation{font-size:14px;margin:0 0 15px;max-width:806px}
 .eigen-overlay{max-width:968px;margin:0 auto}
 .eigen-overlay svg{width:100%;max-width:780px;max-height:780px;aspect-ratio:1}
-.legend i.eigen-space-key{height:0;border-top:4px dashed var(--key-color);background:none;opacity:.4}
+.legend i.eigen-space-key{height:0;border-top:4px solid var(--key-color);background:none;opacity:.4}
 .legend i.eigen-original-key{background:var(--key-color)}
 
 /* Chapter 7: shared-scale circle and ellipse, with the maximum in gold. */

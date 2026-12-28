@@ -43,13 +43,13 @@
   }
   function eigenspaceLayers(info,show,extent,p){
     if(!show||info.kind==="complex")return "";
-    if(info.kind==="scalar")return `<rect data-eigenspace="plane" x="30" y="30" width="260" height="260" fill="${colors[0]}" fill-opacity=".025" stroke="${colors[0]}" stroke-dasharray="9 5" stroke-width="5" stroke-opacity=".2" pointer-events="none"/>`;
+    if(info.kind==="scalar")return `<rect data-eigenspace="plane" x="30" y="30" width="260" height="260" fill="${colors[0]}" fill-opacity=".025" stroke="${colors[0]}" stroke-width="5" stroke-opacity=".2" pointer-events="none"/>`;
     return info.values.map((e,i)=>{
       const v=e.basis[0],m=extent/Math.max(Math.abs(v[0]),Math.abs(v[1]));
-      return line(p(v.map(x=>-m*x)),p(v.map(x=>m*x)),colors[i],5,'data-eigenspace="line" stroke-dasharray="9 5" opacity=".2" pointer-events="none"');
+      return line(p(v.map(x=>-m*x)),p(v.map(x=>m*x)),colors[i],5,'data-eigenspace="line" opacity=".2" pointer-events="none"');
     }).join("");
   }
-  // Instant, geometry-based hover is independent of the dash gaps and foreground arrows.
+  // Instant, geometry-based hover is independent of foreground arrows.
   const tooltipMarkup=()=>`<g data-eigen-tooltip visibility="hidden" pointer-events="none" aria-hidden="true"><rect width="0" height="16" rx="3" fill="#171717"/><text x="6" y="11.3" font-size="9" font-weight="600" font-family="Arial,sans-serif" fill="#fff"></text></g>`;
   function svgPoint(svg,event){
     const ctm=svg.getScreenCTM();if(!ctm)return null;

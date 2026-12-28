@@ -3,6 +3,18 @@
   "use strict";
   const messages={
     de:{
+      tsvdTitle:"Bildkomprimierung mit der Truncated SVD", tsvdIntro:"Ein Graustufenbild ist eine Matrix X mit 480 Zeilen und 320 Spalten. Rekonstruiere es nur mit den k grössten Singulärwerten und untersuche den Kompromiss zwischen Komprimierung und Rekonstruktionsfehler.",
+      tsvdRank:"Anzahl beibehaltener Singulärwerte k", tsvdBreakEvenPreset:"k = 191 (Grenze)", tsvdFull:"Alle (320)", tsvdResidualToggle:"Fehlerbild anzeigen",
+      tsvdLoading:"SVD-Daten werden geladen …", tsvdLoadError:"Die SVD-Daten konnten nicht geladen werden.", tsvdRetry:"Erneut versuchen",
+      tsvdComparison:"Original und Low-Rank-Approximation", tsvdComparisonNote:"Verändere k und beobachte, wann die Grobstruktur und wann die Feinstruktur des Bildes sichtbar werden.",
+      tsvdOriginal:"Original", tsvdReconstruction:"Rekonstruktion", tsvdResidual:"Absolutes Fehlerbild", tsvdResidualNote:"Schwarz: kein Fehler. Weiss: Fehler von mindestens 64 Graustufen (4-facher Kontrast).",
+      tsvdCompression:"Kompressionsfaktor", tsvdFrob:"Fehler (Frobeniusnorm)", tsvdEnergy:"Erhaltene quadratische Frobeniusnorm", tsvdSaved:"{percent} weniger gespeicherte Werte", tsvdOverhead:"{percent} mehr gespeicherte Werte", tsvdRel:"Relativer Fehler: {percent}",
+      tsvdStorage:"Wie viele Zahlen müssen gespeichert werden?", tsvdFormulaTitle:"Low-Rank-Approximation", tsvdZero:"k = 0: die Nullmatrix, ohne gespeicherte Singulärtripel.", tsvdBelow:"Bis k = 191 ist die Speicherung der Faktoren kompakter als die ursprüngliche Matrix.", tsvdAbove:"Ab k = 192 benötigen die Faktoren mehr Zahlen als die ursprüngliche Matrix.",
+      tsvdStorageNote:"Gezählt werden m·n gegenüber k(m+n+1) Werten gemäss Abschnitt 9.9; die Dateigrösse und unterschiedliche Datentypen sind hier nicht berücksichtigt.",
+      tsvdFormulaNote:"Die abgeschnittenen Singulärwerte bestimmen den Fehler. Die Low-Rank-Approximation minimiert die Frobeniusnorm des Fehlers unter allen Matrizen mit Rang höchstens k. Für die Anzeige werden Intensitäten gerundet und auf 0–255 begrenzt; die Norm bezieht sich auf die ungerundete Matrix.",
+      tsvdEnergyNote:"Ein hoher Anteil der quadratischen Frobeniusnorm bedeutet nicht zwingend hohe visuelle Qualität: Feinstrukturen können trotzdem fehlen.",
+      tsvdCharts:"Scree-Plots", tsvdChartNote:"Klicke auf eine Kurve, um k zu wählen. Die goldene Markierung zeigt die aktuelle Trunkation.",
+      tsvdErrorCurve:"Rekonstruktionsfehler nach Rang k", tsvdSpectrum:"Singulärwerte σᵢ (logarithmisch)", tsvdBoundaryNote:"Die grüne Linie markiert k = 191, den grössten Rang mit Kompression.", tsvdSpectrumNote:"Der blau schattierte Bereich enthält die beibehaltenen Singulärwerte.",
       olsTitle:"Lineare Regression als Projektion auf den Spaltenraum",
       olsIntro:"Drei Messwerte, zwei Parameter: Erkunde, warum die beste Regressionsgerade genau dann entsteht, wenn der Residuenvektor senkrecht zum Spaltenraum der Design-Matrix X steht.",
       olsParameters:"Parameter der Regressionsgeraden", olsParamHelp:"Verändere q und m in ŷ = q + mx. Die Messwerte bleiben dabei unverändert.", olsIntercept:"y-Achsenabschnitt q", olsSlope:"Steigung m",
@@ -156,6 +168,18 @@
       transformed1:"Bild des Standardbasisvektors e₁", transformed2:"Bild des Standardbasisvektors e₂"
     },
     en:{
+      tsvdTitle:"Image compression with truncated SVD", tsvdIntro:"A grayscale image is a matrix X with 480 rows and 320 columns. Reconstruct it with only the k largest singular values and explore the trade-off between compression and reconstruction error.",
+      tsvdRank:"Number of retained singular values k", tsvdBreakEvenPreset:"k = 191 (limit)", tsvdFull:"All (320)", tsvdResidualToggle:"Show error image",
+      tsvdLoading:"Loading SVD data …", tsvdLoadError:"The SVD data could not be loaded.", tsvdRetry:"Try again",
+      tsvdComparison:"Original and low-rank approximation", tsvdComparisonNote:"Change k and observe when the coarse structure and then the fine details of the image become visible.",
+      tsvdOriginal:"Original", tsvdReconstruction:"Reconstruction", tsvdResidual:"Absolute error image", tsvdResidualNote:"Black: no error. White: error of at least 64 grayscale levels (4× contrast).",
+      tsvdCompression:"Compression factor", tsvdFrob:"Error (Frobenius norm)", tsvdEnergy:"Retained squared Frobenius norm", tsvdSaved:"{percent} fewer stored values", tsvdOverhead:"{percent} more stored values", tsvdRel:"Relative error: {percent}",
+      tsvdStorage:"How many numbers must be stored?", tsvdFormulaTitle:"Low-rank approximation", tsvdZero:"k = 0: the zero matrix, with no stored singular triplets.", tsvdBelow:"Up to k = 191, storing the factors is more compact than the original matrix.", tsvdAbove:"From k = 192, the factors require more numbers than the original matrix.",
+      tsvdStorageNote:"Counts m·n versus k(m+n+1) values according to Section 9.9; actual file sizes and different data types are not considered.",
+      tsvdFormulaNote:"The discarded singular values determine the error. The low-rank approximation minimizes the Frobenius norm of the error among all matrices with rank at most k. Intensities are rounded and clipped to 0–255 for display; the norm refers to the unrounded matrix.",
+      tsvdEnergyNote:"A large fraction of the squared Frobenius norm does not necessarily mean high visual quality: fine details may still be missing.",
+      tsvdCharts:"Scree plots", tsvdChartNote:"Click a curve to choose k. The gold marker shows the current truncation.",
+      tsvdErrorCurve:"Reconstruction error by rank k", tsvdSpectrum:"Singular values σᵢ (logarithmic)", tsvdBoundaryNote:"The green line marks k = 191, the largest rank with compression.", tsvdSpectrumNote:"The blue shaded region contains the retained singular values.",
       olsTitle:"Linear regression as projection onto the column space",
       olsIntro:"Three observations, two parameters: discover why the best regression line is obtained exactly when the residual vector is perpendicular to the column space of the design matrix X.",
       olsParameters:"Regression line parameters", olsParamHelp:"Change q and m in ŷ = q + mx. The observations remain fixed.", olsIntercept:"Intercept q", olsSlope:"Slope m",

@@ -12,6 +12,7 @@
   chapters[6].demos.push({id:"spectral-norm",titleKey:"spectralTitle",mount:window.Demos.spectralNorm,state:{}});
   chapters[6].demos.push({id:"lp-unit-circle",titleKey:"lpTitle",mount:window.Demos.lpUnitCircle,state:{}});
   chapters[8].demos.push({id:"svd",titleKey:"title",navTitleKey:"geometry",mount:window.Demos.svd,state:{}});
+  chapters[8].demos.push({id:"svd-image",titleKey:"tsvdTitle",mount:window.Demos.svdImage,state:{}});
   const nav=document.getElementById("chapters"), view=document.getElementById("view");
   const languageButtons=[...document.querySelectorAll("[data-lang]")];
   let lang="de";

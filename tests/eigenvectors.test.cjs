@@ -87,24 +87,31 @@ assert.match(h.root.markup,/<mover accent="true"><mi>v<\/mi><mo>→<\/mo><\/move
 const factors=svg=>[...svg.matchAll(/data-eigen-factor="([^"]+)"/g)].map(m=>Number(m[1]));
 assert.ok(factors(overlay).some(x=>Math.abs(x-2)<1e-8));
 assert.ok(factors(overlay).some(x=>Math.abs(x-3)<1e-8));
+assert.match(overlay,/<title>λ = 2 \(× 2\)<\/title>/);
+assert.match(overlay,/<line[^>]*data-eigenspace="line"[^>]*opacity="\.3"/);
+assert.match(overlay,/<line[^>]*data-eigen-factor="[^"]+"[^>]*stroke="transparent" stroke-width="12" pointer-events="stroke">/);
+assert.doesNotMatch(overlay,/<text[^>]*data-eigen-factor=/);
 // The first pair has the exact same tail coordinates.
-const tails=[...overlay.matchAll(/data-field="(?:original|transformed)"><line x1="([^"]+)" y1="([^"]+)"/g)];
+const tails=[...overlay.matchAll(/data-field="(?:original|transformed)"[^>]*><line x1="([^"]+)" y1="([^"]+)"/g)];
 assert.deepEqual(tails[0].slice(1),tails[1].slice(1));
 // A common scale preserves length ratios; normalization makes them equal.
-const arrows=svg=>[...svg.matchAll(/data-field="(original|transformed)"><line x1="([^"]+)" y1="([^"]+)" x2="([^"]+)" y2="([^"]+)" stroke="([^"]+)" stroke-width="([^"]+)"/g)];
+const arrows=svg=>[...svg.matchAll(/data-field="(original|transformed)"[^>]*><line x1="([^"]+)" y1="([^"]+)" x2="([^"]+)" y2="([^"]+)" stroke="([^"]+)" stroke-width="([^"]+)"/g)];
 function checkField(svg,A,normalized){
   const entries=arrows(svg);assert.ok(entries.length);
-  let common;
+  let common,maxLength=0;
   for(const [_,kind,x1,y1,x2,y2,color,width] of entries){
     const dx=Number(x2)-Number(x1),dy=Number(y1)-Number(y2),len=Math.hypot(dx,dy);
     const v=[(Number(x1)-160)/(130/3),(160-Number(y1))/(130/3)];
     const w=kind==='original'?v:apply(A,v);
     close(dx/len,w[0]/norm(w));close(dy/len,w[1]/norm(w));
-    if(normalized)close(len,22);
+    maxLength=Math.max(maxLength,len);
+    if(normalized)close(len,(130/3)*Math.SQRT2);
     else {if(common===undefined)common=len/norm(w);close(len/norm(w),common);}
     assert.equal(width,'0.85');
   }
+  close(maxLength,(130/3)*Math.SQRT2);
   assert.doesNotMatch(svg,/<circle/);
+  assert.doesNotMatch(svg,/<line[^>]*stroke="#(?:c21a78|468ac6)"[^>]*stroke-dasharray/);
 }
 checkField(overlay,state.matrix,false);
 h.ensure("normalize-arrows").checked=true;h.ensure("normalize-arrows").events.change();
@@ -140,6 +147,7 @@ assert.deepEqual(state.matrix,[[2,0],[0,2]]);
 assert.equal(h.ensure('probe-length-av').textContent,'2');
 assert.match(h.ensure('eigen-probe').innerHTML,/stroke="#468ac6" stroke-width="1.2"/);
 assert.match(h.ensure('eigen-probe').innerHTML,/stroke="#c21a78" stroke-width="1.2"/);
+assert.doesNotMatch(h.ensure('eigen-probe').innerHTML,/<line[^>]*stroke="#(?:c21a78|468ac6)"[^>]*stroke-dasharray/);
 checkField(h.ensure('overlay-field').innerHTML,state.matrix,false);
 // Normalization persists across language changes, but separate plots never return.
 state.normalized=true;state.split=true;
@@ -155,7 +163,7 @@ checkField(h.ensure('overlay-field').innerHTML,state.matrix,true);
 assert.equal(h.ensure('vector-angle').value,'90');
 assert.match(h.ensure('eigen-case').textContent,/Every nonzero vector/);
 h.ensure('show-eigen').checked=true;h.ensure('show-eigen').events.change();
-assert.equal(factors(h.ensure('overlay-field').innerHTML).length,24);
+assert.equal(factors(h.ensure('overlay-field').innerHTML).length,1);
 assert.ok(factors(h.ensure('overlay-field').innerHTML).every(x=>x===2));
 h.buttons[4].events.click();
 assert.ok(factors(h.ensure('overlay-field').innerHTML).includes(-1));
@@ -163,7 +171,10 @@ assert.match(h.ensure('overlay-field').innerHTML,/× −1/);
 h.buttons[6].events.click();
 assert.ok(factors(h.ensure('overlay-field').innerHTML).includes(0));
 h.buttons[8].events.click();
-assert.equal(factors(h.ensure('overlay-field').innerHTML).length,24);
+assert.equal(factors(h.ensure('overlay-field').innerHTML).length,1);
 assert.ok(factors(h.ensure('overlay-field').innerHTML).every(x=>x===0));
+checkField(h.ensure('overlay-field').innerHTML,state.matrix,true);
+h.ensure('normalize-arrows').checked=false;h.ensure('normalize-arrows').events.change();
+checkField(h.ensure('overlay-field').innerHTML,state.matrix,false);
 h.buttons[5].events.click();assert.equal(factors(h.ensure('overlay-field').innerHTML).length,0);
-console.log('Passed normalized field directions and lengths, combined-only display, bilingual explanation, eigenspace toggles, complex/zero/scalar presets, slider, drag events, and state retention.');
+console.log('Passed diagonal scaling with both normalization modes, solid arrows, eigenspace hover markup, bilingual explanation, special-case presets, slider, drag events and state retention.');

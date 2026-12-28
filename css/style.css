@@ -115,13 +115,13 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #1717
 .eigen-jump{margin-top:4px}
 @media(max-width:760px){.eigen-probe-layout{grid-template-columns:1fr;gap:13px}}
 
-/* Overlay comparison: original (outlined magenta) versus transformed (blue). */
+/* Overlay comparison: solid magenta versus solid blue. */
 .vector-symbol{font-size:1em;vertical-align:baseline}
 .eigen-field-explanation{font-size:14px;margin:0 0 15px;max-width:806px}
 .eigen-overlay{max-width:968px;margin:0 auto}
 .eigen-overlay svg{width:100%;max-width:780px;max-height:780px;aspect-ratio:1}
-.legend i.eigen-original-key,.legend i.eigen-space-key{height:0;border-top:2px dashed var(--key-color);background:none}
-.legend i.eigen-original-key{border-top-width:3px}
+.legend i.eigen-space-key{height:0;border-top:1px dashed var(--key-color);background:none;opacity:.55}
+.legend i.eigen-original-key{background:var(--key-color)}
 
 /* Chapter 7: shared-scale circle and ellipse, with the maximum in gold. */
 .spectral-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(230px,1fr);gap:23px;align-items:start}

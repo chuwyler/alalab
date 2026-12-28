@@ -14,12 +14,12 @@
   const notation=s=>s.replace(/(^|[^A-Za-z])((?:A|λ)?v)(?=$|[^A-Za-z])/g,(_,before,expr)=>before+expr.slice(0,-1)+vecV);
   const line=(a,b,stroke,width=1,extra="")=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${stroke}" stroke-width="${width}" ${extra}/>`;
   const text=(x,y,s)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="#748696" font-size="11" font-family="Arial,sans-serif">${s}</text>`;
-  function arrow(start,dx,dy,color,width=.85,dashed=false){
+  function arrow(start,dx,dy,color,width=.85){
     const len=Math.hypot(dx,dy),end=[start[0]+dx,start[1]+dy];
     // A zero vector has no arrowhead or endpoint marker.
     if(len<1e-12)return "";
     const ux=dx/len,uy=dy/len,h=Math.min(width*6.4,len*.48),w=h*.55,base=[end[0]-h*ux,end[1]-h*uy];
-    return line(start,end,color,width,dashed?'stroke-dasharray="3.5 2.3"':'')+
+    return line(start,end,color,width)+
       `<path d="M${[base[0]-w*uy,base[1]+w*ux].join(" ")} L${end.join(" ")} L${[base[0]+w*uy,base[1]-w*ux].join(" ")}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linejoin="round"/>`;
   }
   function grid(extent){
@@ -37,10 +37,26 @@
   }
   function eigenspaceLayers(info,show,extent,p){
     if(!show||info.kind==="complex")return "";
-    if(info.kind==="scalar")return `<rect data-eigenspace="plane" x="30" y="30" width="260" height="260" fill="${colors[0]}" fill-opacity=".08" stroke="${colors[0]}" stroke-dasharray="5 4" stroke-width="1.7"/>`;
+    if(info.kind==="scalar")return `<rect data-eigenspace="plane" x="30" y="30" width="260" height="260" fill="${colors[0]}" fill-opacity=".025" stroke="${colors[0]}" stroke-dasharray="5 4" stroke-width=".65" stroke-opacity=".3" pointer-events="none"/>`;
     return info.values.map((e,i)=>{
       const v=e.basis[0],m=extent/Math.max(Math.abs(v[0]),Math.abs(v[1]));
-      return line(p(v.map(x=>-m*x)),p(v.map(x=>m*x)),colors[i],1.8,'data-eigenspace="line" stroke-dasharray="6 4" opacity=".85"');
+      return line(p(v.map(x=>-m*x)),p(v.map(x=>m*x)),colors[i],.65,'data-eigenspace="line" stroke-dasharray="5 4" opacity=".3" pointer-events="none"');
+    }).join("");
+  }
+  // Wide transparent hit areas make the thin guide lines easy to hover.
+  // The native SVG tooltip is not rendered until the pointer rests on the guide.
+  function eigenspaceHover(info,show,extent,p){
+    if(!show||info.kind==="complex")return "";
+    const attrs=e=>`data-eigen-factor="${e.re}" aria-label="λ = ${fmt(e.re)} (× ${fmt(e.re)})"`;
+    const title=e=>`<title>λ = ${fmt(e.re)} (× ${fmt(e.re)})</title>`;
+    if(info.kind==="scalar"){
+      const e=info.values[0];
+      return `<rect ${attrs(e)} x="30" y="30" width="260" height="260" fill="transparent" pointer-events="all">${title(e)}</rect>`;
+    }
+    return info.values.map(e=>{
+      const v=e.basis[0],m=extent/Math.max(Math.abs(v[0]),Math.abs(v[1]));
+      const a=p(v.map(x=>-m*x)),b=p(v.map(x=>m*x));
+      return `<line ${attrs(e)} x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="transparent" stroke-width="12" pointer-events="stroke">${title(e)}</line>`;
     }).join("");
   }
   function eigenAt(info,v){
@@ -70,73 +86,42 @@
     }
     return points;
   }
-  // Place labels next to the common arrow tail, perpendicular to the eigendirection.
-  // A compact white halo keeps text readable over grid and eigenspace guides.
-  function factorLabels(pairs){
-    const boxes=[],out=[];
-    for(const {start,v,match} of pairs){
-      if(!match)continue;
-      const label="× "+fmt(match.e.re),n=norm(v),ux=v[0]/n,uy=-v[1]/n;
-      const w=label.length*4.9+4,h=11;
-      const options=[[ -uy,ux],[uy,-ux],[-ux,-uy],[ux,uy]];
-      const candidates=[];
-      for(const distance of [10,16,22,28])for(const [dx,dy] of options){
-        const x=Math.max(7+w/2,Math.min(313-w/2,start[0]+dx*(distance+Math.abs(dx)*w/2)));
-        const y=Math.max(12,Math.min(288,start[1]+dy*distance));
-        const box={x,y,left:x-w/2,right:x+w/2,top:y-h/2,bottom:y+h/2};
-        const overlap=boxes.reduce((sum,b)=>sum+Math.max(0,Math.min(b.right,box.right)-Math.max(b.left,box.left))*Math.max(0,Math.min(b.bottom,box.bottom)-Math.max(b.top,box.top)),0);
-        const arrowPenalty=pairs.reduce((sum,pair)=>{
-          const tail=pair.start;
-          for(const delta of pair.deltas){
-            const end=[tail[0]+delta[0],tail[1]+delta[1]];
-            // Sample the arrow segment to avoid placing labels directly on it.
-            for(const t of [0,.25,.5,.75,1]){
-              const a=tail[0]+t*(end[0]-tail[0]),b=tail[1]+t*(end[1]-tail[1]);
-              if(a>=box.left&&a<=box.right&&b>=box.top&&b<=box.bottom)sum+=3;
-            }
-          }
-          return sum;
-        },0);
-        candidates.push({box,score:overlap*10+arrowPenalty+distance*.12});
-      }
-      candidates.sort((a,b)=>a.score-b.score);
-      const {box}=candidates[0];boxes.push(box);
-      out.push(`<text data-eigen-factor="${match.e.re}" x="${box.x}" y="${box.y}" text-anchor="middle" dominant-baseline="central" font-size="8.5" font-weight="600" font-family="Arial,sans-serif" fill="${match.i===0?"#855400":"#245c93"}" stroke="#fbfcfe" stroke-width="2" paint-order="stroke" stroke-linejoin="round">${label}</text>`);
-    }
-    return out.join("");
+  // Draw the longer arrow first so that a shorter parallel arrow stays visible.
+  // Exactly coinciding nonzero arrows blend their colors without shifting their tails.
+  function arrowPair(start,original,image,width,field=false){
+    const items=[{delta:image,color:blue,kind:"transformed"},{delta:original,color:inputColor,kind:"original"}];
+    items.sort((a,b)=>norm(b.delta)-norm(a.delta));
+    const coincide=norm(original)>0&&norm([original[0]-image[0],original[1]-image[1]])<1e-9;
+    return items.map((item,i)=>{
+      const markup=arrow(start,item.delta[0],item.delta[1],item.color,width);
+      return `<g${field?` data-field="${item.kind}"`:""}${coincide&&i===1?' opacity=".72"':""}>${markup}</g>`;
+    }).join("");
   }
-  // A shared scale preserves the ratio of lengths; normalization compares directions only.
+  // One grid cell is one coordinate unit. The longest displayed arrow is its diagonal.
+  // In magnitude mode one common scale preserves all original-to-image length ratios.
   function field(svg,A,info,show,normalized,points,t){
-    const extent=3,{p,grid:g}=grid(extent);
+    const extent=3,{p,k,grid:g}=grid(extent);
     const images=points.map(v=>apply(A,v));
-    const sharedScale=32/Math.max(1,...points.map(norm),...images.map(norm));
+    const maxDisplay=k*Math.SQRT2;
+    const sharedScale=maxDisplay/Math.max(...points.map(norm),...images.map(norm));
     let out=g+eigenspaceLayers(info,show,extent,p);
-    const pairs=[];
+    const display=w=>{
+      const n=norm(w),scale=normalized?(n?maxDisplay/n:0):sharedScale;
+      return [scale*w[0],-scale*w[1]];
+    };
     for(let i=0;i<points.length;i++){
-      const v=points[i],start=p(v),deltas=[];
-      const draw=(w,original)=>{
-        const n=norm(w),scale=normalized?(n?22/n:0):sharedScale;
-        const display=w.map(x=>scale*x),color=original?inputColor:blue;
-        deltas.push([display[0],-display[1]]);
-        return `<g data-field="${original?"original":"transformed"}">`+
-          arrow(start,display[0],-display[1],color,.85,original)+"</g>";
-      };
-      out+=draw(images[i],false);
-      out+=draw(v,true);
-      pairs.push({start,v,deltas,match:show?eigenAt(info,v):null});
+      out+=arrowPair(p(points[i]),display(points[i]),display(images[i]),.85,true);
     }
-    svg.innerHTML=out+factorLabels(pairs);
+    svg.innerHTML=out+eigenspaceHover(info,show,extent,p);
     svg.setAttribute("aria-label",t.overlayField);
   }
   function drawProbe(svg,A,angle,info,show,extent,t){
     const v=unit(angle),probe=eigenProbe(A,v),w=probe.image,{p,k,grid:g}=grid(extent),origin=p([0,0]),tip=p(v);
     let out=g+eigenspaceLayers(info,show,extent,p);
     out+=`<circle cx="160" cy="160" r="${k}" fill="none" stroke="#a4b6c6" stroke-dasharray="3 3"/>`;
-    out+=arrow(origin,w[0]*k,-w[1]*k,blue,1.2);
-    // The dashed magenta shaft leaves the blue arrow visible when they overlap.
-    out+=arrow(origin,v[0]*k,-v[1]*k,inputColor,1.2,true);
+    out+=arrowPair(origin,[v[0]*k,-v[1]*k],[w[0]*k,-w[1]*k],1.2);
     out+=`<circle cx="${tip[0]}" cy="${tip[1]}" r="6" fill="none" stroke="${inputColor}" stroke-width="2"/><circle cx="160" cy="160" r="2" fill="#263f54"/>`;
-    svg.innerHTML=out;
+    svg.innerHTML=out+eigenspaceHover(info,show,extent,p);
     svg.setAttribute("aria-label",`${t.probeOriginal} ${vector(v)}; ${t.probeImage} ${vector(w)}`);
     return {v,probe};
   }

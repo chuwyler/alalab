@@ -274,3 +274,49 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #1717
 #pca-curve{width:100%;max-width:575px;display:block}
 @media(max-width:900px){.cov-layout{grid-template-columns:minmax(0,1fr);gap:13px}.cov-readouts{grid-template-columns:1fr 1fr}.cov-scale-note{grid-column:1/-1}}
 @media(max-width:650px){.cov-readouts,.pca-plot-grid,.pca-readouts{grid-template-columns:1fr}.cov-matrices{grid-template-columns:repeat(2,minmax(0,1fr))}.cov-stat strong{font-size:24px}.cov-input-controls{flex-basis:100%}.cov-matrix .matrix-values span{min-width:38px}.cov-stage svg{max-width:450px}}
+
+/* Chapter 5 – regression and projection onto the column space. */
+.ols-input{align-items:stretch;gap:20px}
+.ols-input>div:first-child{flex:1;min-width:min(100%,275px)}
+.ols-controls{display:grid;grid-template-columns:1fr 1fr;gap:17px;margin-top:12px}
+.ols-actions{display:flex;flex-wrap:wrap;align-content:center;align-items:center;gap:8px;max-width:415px}
+.ols-actions .toggle{flex-basis:100%;margin-top:4px}
+.ols-plot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.ols-stage{min-width:0;display:flex;flex-direction:column;padding:12px 12px 10px}
+.ols-stage h3{font-size:16px;margin:0 0 5px}
+.ols-stage>p{min-height:2.8em}
+.ols-stage svg{display:block;width:100%;max-width:560px;max-height:none;aspect-ratio:400/350;align-self:center;touch-action:none}
+#ols-data{cursor:ns-resize}#ols-space{cursor:grab}#ols-space:active{cursor:grabbing}
+.ols-y-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.ols-orbit-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end}
+.ols-orbit-controls button{grid-column:1/-1;justify-self:start;font-size:12px}
+.ols-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+#ols-condition[data-optimal=true]{--cov-accent:#287a50;background:#ecf4ee}
+#ols-condition[data-optimal=false]{--cov-accent:#a35b17;background:#fff6e6}
+.ols-algebra{margin-top:18px}
+.ols-equation{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;padding:15px 0 20px;font-family:Cambria,"Times New Roman",serif;font-size:20px}
+.ols-equation>div{display:flex;flex-direction:column;align-items:center;gap:5px}
+.ols-equation small{font:12px Arial,sans-serif;color:var(--muted)}
+.ols-equation-sep{margin:0 6px;color:var(--muted)}
+.ols-matrix{display:grid;gap:4px 10px;text-align:center;font-variant-numeric:tabular-nums}
+.ols-products{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ols-product{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border:1px solid var(--line);border-left:3px solid #ba7900;background:#fff8e8}
+.ols-product[data-zero=true]{border-left-color:#287a50;background:#edf5ee}
+.ols-product strong{font-size:21px;color:#a35b17}
+.ols-product[data-zero=true] strong{color:#287a50}
+.ols-product small{flex-basis:100%;color:var(--muted)}
+.ols-normal-eq{margin:14px 0 6px;color:var(--ink)}
+#ols-compare-detail{border-top:1px solid var(--line);margin-top:18px;padding-top:17px}
+#ols-compare-detail[hidden],#ols-opt-key[hidden]{display:none}
+#ols-compare-detail h3{font-size:16px;margin:0 0 5px}
+.ols-loss-sum{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 8px}
+.ols-loss-sum>div{flex:1;min-width:90px;background:#f1f1ee;padding:9px;display:flex;flex-direction:column;gap:5px}
+.ols-loss-sum small{font-size:12px;color:var(--muted)}
+.ols-loss-sum strong{font-size:24px;color:var(--blue)}
+.ols-loss-sum>div:nth-of-type(2) strong{color:#287a50}.ols-loss-sum>div:nth-of-type(3) strong{color:#ba7900}
+.ols-loss-bar{display:flex;height:11px;background:#e6e5e1;margin-bottom:12px;overflow:hidden}
+#ols-loss-min{background:#287a50}#ols-loss-extra{background:#ba7900}
+@media(max-width:760px){.ols-plot-grid{grid-template-columns:1fr}.ols-stage>p{min-height:0}.ols-metrics{grid-template-columns:1fr 1fr}.ols-controls{grid-template-columns:1fr}.ols-actions{max-width:none}}
+@media(max-width:440px){.ols-metrics,.ols-products{grid-template-columns:1fr}.ols-equation{gap:6px;font-size:17px}.ols-matrix{gap:3px 6px}}
+.ols-normal-values{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:1rem;margin:10px 0}
+.ols-normal-values strong{font-weight:normal;font-variant-numeric:tabular-nums}

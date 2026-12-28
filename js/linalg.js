@@ -176,7 +176,19 @@
     const orth=z.map((v,i)=>v-beta*x[i]),sigma=Math.sqrt(orth.reduce((sum,v)=>sum+v*v,0)/(n-1));
     return x.map((v,i)=>[v,r*v+Math.sqrt(Math.max(0,1-r*r))*orth[i]/sigma]);
   }
-  const api={covariance2,covarianceEigen2,coordinates2,standardize2,correlatedCloud2,identity,transpose,apply,multiply,det,norm,clean,dot,cross,orthogonalMatrix2,orthogonality2,vectorPairMetrics,svd2,fundamentalSpaces,eigen2,eigenProbe,spectralNorm2,lpMeasure,lpUnitBoundary};
+  // Chapter 5: three observations at x = 0, 1, 2, with intercept q and slope m.
+  function olsProjection3(y,beta){
+    if(y.length!==3||beta.length!==2||![...y,...beta].every(Number.isFinite))throw new RangeError("Expected three observations and two parameters");
+    const [q,m]=beta,mean=(y[0]+y[1]+y[2])/3,slope=(y[2]-y[0])/2;
+    const optimum=[mean-slope,slope],predict=([a,b])=>[a,a+b,a+2*b];
+    const prediction=predict(beta),projection=predict(optimum),sub=(a,b)=>a.map((v,i)=>v-b[i]);
+    const residual=sub(y,prediction),normalResidual=sub(y,projection),inPlane=sub(projection,prediction);
+    const square=v=>v.reduce((s,x)=>s+x*x,0),products=[residual.reduce((s,x)=>s+x,0),residual[1]+2*residual[2]];
+    const rhs=[y.reduce((s,x)=>s+x,0),y[1]+2*y[2]],lhs=[3*q+3*m,3*q+5*m];
+    const loss=square(residual),minLoss=square(normalResidual),excess=square(inPlane);
+    return {prediction,projection,optimum,residual,normalResidual,inPlane,products,rhs,lhs,loss,minLoss,excess,optimal:Math.hypot(...products)<=1e-9*Math.max(1,Math.hypot(...y),Math.hypot(...prediction))};
+  }
+  const api={olsProjection3,covariance2,covarianceEigen2,coordinates2,standardize2,correlatedCloud2,identity,transpose,apply,multiply,det,norm,clean,dot,cross,orthogonalMatrix2,orthogonality2,vectorPairMetrics,svd2,fundamentalSpaces,eigen2,eigenProbe,spectralNorm2,lpMeasure,lpUnitBoundary};
   if (typeof module!=="undefined" && module.exports) module.exports=api;
   else root.LA=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

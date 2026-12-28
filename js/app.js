@@ -8,6 +8,7 @@
     {id:"covariance-eigenvectors",titleKey:"covEigenTitle",mount:window.Demos.covarianceEigenvectors,state:{}},
     {id:"pca",titleKey:"pcaTitle",mount:window.Demos.pca,state:{}});
   chapters[3].demos.push({id:"subspaces",titleKey:"subspacesTitle",mount:window.Demos.subspaces,state:{}});
+  chapters[4].demos.push({id:"ols-projection",titleKey:"olsTitle",mount:window.Demos.olsProjection,state:{}});
   chapters[6].demos.push({id:"spectral-norm",titleKey:"spectralTitle",mount:window.Demos.spectralNorm,state:{}});
   chapters[6].demos.push({id:"lp-unit-circle",titleKey:"lpTitle",mount:window.Demos.lpUnitCircle,state:{}});
   chapters[8].demos.push({id:"svd",titleKey:"title",navTitleKey:"geometry",mount:window.Demos.svd,state:{}});

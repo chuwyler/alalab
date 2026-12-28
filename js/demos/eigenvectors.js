@@ -43,10 +43,10 @@
   }
   function eigenspaceLayers(info,show,extent,p){
     if(!show||info.kind==="complex")return "";
-    if(info.kind==="scalar")return `<rect data-eigenspace="plane" x="30" y="30" width="260" height="260" fill="${colors[0]}" fill-opacity=".025" stroke="${colors[0]}" stroke-dasharray="5 4" stroke-width=".65" stroke-opacity=".3" pointer-events="none"/>`;
+    if(info.kind==="scalar")return `<rect data-eigenspace="plane" x="30" y="30" width="260" height="260" fill="${colors[0]}" fill-opacity=".025" stroke="${colors[0]}" stroke-dasharray="9 5" stroke-width="5" stroke-opacity=".2" pointer-events="none"/>`;
     return info.values.map((e,i)=>{
       const v=e.basis[0],m=extent/Math.max(Math.abs(v[0]),Math.abs(v[1]));
-      return line(p(v.map(x=>-m*x)),p(v.map(x=>m*x)),colors[i],.65,'data-eigenspace="line" stroke-dasharray="5 4" opacity=".3" pointer-events="none"');
+      return line(p(v.map(x=>-m*x)),p(v.map(x=>m*x)),colors[i],5,'data-eigenspace="line" stroke-dasharray="9 5" opacity=".2" pointer-events="none"');
     }).join("");
   }
   // Instant, geometry-based hover is independent of the dash gaps and foreground arrows.
@@ -98,30 +98,14 @@
     tip.setAttribute("transform",`translate(${x} ${y})`);
     tip.setAttribute("visibility","visible");
   }
-  function eigenAt(info,v){
-    const n=norm(v);
-    if(!n||info.kind==="complex")return null;
-    if(info.kind==="scalar")return {e:info.values[0],i:0};
-    let best=null,error=Infinity;
-    info.values.forEach((e,i)=>{
-      const r=Math.abs(cross(v,e.basis[0]))/n;
-      if(r<=1e-8&&r<error){best={e,i};error=r;}
-    });
-    return best;
-  }
-  function samples(info,show,step){
-    const limit=step===.5?2.5:2;
-    const points=[];for(let x=-limit;x<=limit;x+=step)for(let y=-limit;y<=limit;y+=step)points.push([x,y]);
+  const fieldStep=.5;
+  function samples(info,show){
+    const points=[];for(let x=-2.5;x<=2.5;x+=fieldStep)for(let y=-2.5;y<=2.5;y+=fieldStep)points.push([x,y]);
     if(show&&info.kind!=="complex"&&info.kind!=="scalar"){
-      // Ensure genuinely on-line samples even when a nearby grid point is not an eigenvector.
-      for(const [i,e] of info.values.entries())for(const a of [-2.2,-1.1,1.1,2.2]){
+      // Add on-line samples only when there is enough space between regular grid points.
+      for(const e of info.values)for(const a of [-2.2,-1.1,1.1,2.2]){
         const v=e.basis[0].map(x=>x*a);
-        const near=points.findIndex(q=>norm([q[0]-v[0],q[1]-v[1]])<.29*step);
-        if(near<0)points.push(v);
-        else if(step===1&&eigenAt(info,points[near])?.i!==i){
-          if(eigenAt(info,points[near]))points.push(v);
-          else points[near]=v;
-        }
+        if(!points.some(q=>norm([q[0]-v[0],q[1]-v[1]])<.29*fieldStep))points.push(v);
       }
     }
     return points;
@@ -137,12 +121,12 @@
       return `<g${field?` data-field="${item.kind}"`:""}${coincide&&i===1?' opacity=".72"':""}>${markup}</g>`;
     }).join("");
   }
-  // The maximum length is one sampling interval: 1 or 0.5 coordinate units.
+  // The maximum length is one sampling interval: 0.5 coordinate units.
   // In magnitude mode one common scale preserves all original-to-image length ratios.
-  function field(svg,A,info,show,normalized,step,points,t){
-    const extent=3,{p,k,grid:g}=grid(extent,step);
+  function field(svg,A,info,show,normalized,points,t){
+    const extent=3,{p,k,grid:g}=grid(extent,fieldStep);
     const images=points.map(v=>apply(A,v));
-    const maxDisplay=k*step;
+    const maxDisplay=k*fieldStep;
     const sharedScale=maxDisplay/Math.max(...points.map(norm),...images.map(norm));
     let out=g+eigenspaceLayers(info,show,extent,p);
     const display=w=>{
@@ -186,7 +170,7 @@
     root.innerHTML=`<h1>${t.eigenTitle}</h1><p class="intro">${notation(t.eigenIntro)}</p>
     <section class="card input-card" aria-label="${t.controls}"><div class="input-main"><div><h2>${t.input}</h2><div class="subtle">${t.edit}</div></div><span class="math">A =</span><div class="matrix-bracket"><div class="matrix-inputs">${["a11","a12","a21","a22"].map((id,i)=>`<input type="number" id="${id}" aria-label="${t.row} ${Math.floor(i/2)+1}, ${t.column} ${i%2+1}" min="-100" max="100" step="0.1" inputmode="decimal" value="${current.flat()[i]}">`).join("")}</div></div></div>
     <div class="preset-area"><span class="preset-label">${t.preset}</span><div class="presets">${presets.map((m,i)=>`<button class="preset" type="button" data-preset="${i}" aria-pressed="false">${t.eigenPresets[i]}</button>`).join("")}</div></div><div id="input-error" class="error" role="status" hidden>${t.error}</div></section>
-    <section class="card diagram-card"><div class="diagram-head"><div><h2>${t.fieldTitle}</h2><p>${notation(t.fieldIntro)}</p></div></div><div class="space-options"><label class="toggle"><input id="show-eigen" type="checkbox" ${state.show!==false?"checked":""}> ${t.showEigen}</label><label class="toggle"><input id="normalize-arrows" type="checkbox" ${state.normalized===true?"checked":""}> ${t.unitArrows}</label><label class="toggle"><input id="dense-field" type="checkbox" ${state.dense===true?"checked":""}> ${t.denseField}</label></div>
+    <section class="card diagram-card"><div class="diagram-head"><div><h2>${t.fieldTitle}</h2><p>${notation(t.fieldIntro)}</p></div></div><div class="space-options"><label class="toggle"><input id="show-eigen" type="checkbox" ${state.show!==false?"checked":""}> ${t.showEigen}</label><label class="toggle"><input id="normalize-arrows" type="checkbox" ${state.normalized===true?"checked":""}> ${t.unitArrows}</label></div>
     <p class="eigen-field-explanation"><span id="field-scale-note"></span> ${notation(t.fieldEigenNote)}</p>
     <section class="stage space-stage eigen-overlay" id="overlay-wrap"><h3>${notation(t.overlayField)}</h3><svg id="overlay-field" viewBox="0 0 320 320" role="img"></svg></section><div class="legend" id="field-legend"></div></section>
     <section class="card matrix-card eigen-probe-card"><div class="matrix-head"><h2>${t.probeTitle}</h2><span class="math">${notation("Av = λv")}</span></div><p class="intro">${notation(t.probeIntro)}</p><div class="eigen-probe-layout"><div class="probe-plot-wrap"><svg id="eigen-probe" viewBox="0 0 320 320" role="img"></svg><div class="legend"><span><i class="eigen-original-key" style="--key-color:${inputColor}"></i>${notation(t.probeOriginal)}</span><span><i style="background:${blue}"></i>${notation(t.probeImage)}</span></div></div><div class="probe-controls"><label for="vector-angle">${notation(t.vectorAngle)} <strong id="angle-value"></strong></label><input id="vector-angle" type="range" min="0" max="360" step="any" value="${angle}"><dl class="probe-readout"><div><dt>${vecV}</dt><dd id="probe-v" class="math"></dd></div><div><dt>A${vecV}</dt><dd id="probe-av" class="math"></dd></div><div><dt>${notation(t.imageAngle)}</dt><dd id="probe-angle"></dd></div><div><dt>${notation(t.lengthComparison)}</dt><dd class="math"><span id="probe-length-v" style="color:${inputColor}"></span> → <span id="probe-length-av" style="color:${blue}"></span></dd></div></dl><div id="probe-status" class="probe-status" role="status"></div></div></div></section>
@@ -206,11 +190,10 @@
       }else status.innerHTML=`<strong>${notation(t.eigenNotFound)}</strong>`;
     }
     function render(){
-      state.matrix=current;state.show=$("show-eigen").checked;state.normalized=$("normalize-arrows").checked;state.dense=$("dense-field").checked;
+      state.matrix=current;state.show=$("show-eigen").checked;state.normalized=$("normalize-arrows").checked;
       info=eigen2(current);extent=Math.max(1,svd2(current).singularValues[0])*1.15;
-      const step=state.dense ? .5 : 1;
-      field($("overlay-field"),current,info,state.show,state.normalized,step,samples(info,state.show,step),t);
-      $("field-scale-note").textContent=(state.normalized?t.fieldUnit:t.fieldLength)+" "+(state.dense?t.fieldMaxHalf:t.fieldMaxOne);
+      field($("overlay-field"),current,info,state.show,state.normalized,samples(info,state.show),t);
+      $("field-scale-note").textContent=(state.normalized?t.fieldUnit:t.fieldLength)+" "+t.fieldMaxHalf;
       const keys=state.show&&info.kind!=="complex"?info.values.map((e,i)=>`<span><i class="eigen-space-key" style="--key-color:${colors[i]}"></i>λ = ${complexLabel(e)}</span>`).join(""):"";
       $("field-legend").innerHTML=`<span><i class="eigen-original-key" style="--key-color:${inputColor}"></i>${notation(t.probeOriginal)}</span><span><i style="background:${blue}"></i>${notation(t.probeImage)}</span>`+keys+(state.show&&info.kind!=="complex"?`<span>${info.kind==="scalar"?t.eigenPlaneLegend:t.eigenLineLegend}</span>`:"");
       $("eigen-polynomial").textContent=polynomial(info);$("eigen-results").innerHTML=resultHTML(info,state.show,t);
@@ -224,7 +207,7 @@
       if(!valid.every(Boolean))return;const v=inputs.map(el=>el.valueAsNumber);current=[v.slice(0,2),v.slice(2,4)];render();
     }
     inputs.forEach(el=>el.addEventListener("input",read));buttons.forEach((button,i)=>button.addEventListener("click",()=>{inputs.forEach((el,k)=>el.value=presets[i].flat()[k]);read();}));
-    $("show-eigen").addEventListener("change",render);$("normalize-arrows").addEventListener("change",render);$("dense-field").addEventListener("change",render);
+    $("show-eigen").addEventListener("change",render);$("normalize-arrows").addEventListener("change",render);
     $("vector-angle").addEventListener("input",()=>{angle=Number($("vector-angle").value);updateProbe();});
     $("eigen-results").addEventListener("click",event=>{
       const b=event.target.closest("[data-eigen]");if(!b)return;

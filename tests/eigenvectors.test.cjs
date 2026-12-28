@@ -87,7 +87,7 @@ assert.match(overlay,/data-eigenspace="line"/);
 assert.match(h.root.markup,/<mover accent="true"><mi>v<\/mi><mo>→<\/mo><\/mover>/);
 const fieldSvg=h.ensure('overlay-field'),tip=fieldSvg.querySelector('[data-eigen-tooltip]');
 assert.match(overlay,/<g data-eigen-tooltip visibility="hidden" pointer-events="none"/);
-assert.match(overlay,/<line[^>]*data-eigenspace="line"[^>]*opacity="\.3"/);
+assert.match(overlay,/<line[^>]*stroke-width="5"[^>]*data-eigenspace="line"[^>]*opacity="\.2"/);
 assert.doesNotMatch(overlay,/<title>|<text[^>]*data-eigen-factor=/);
 const hover=(svg,x,y,event='pointermove')=>svg.events[event]({clientX:x,clientY:y,pointerId:99});
 const label=svg=>svg.querySelector('[data-eigen-tooltip]').attrs['data-tooltip-text'];
@@ -112,7 +112,7 @@ const tails=[...overlay.matchAll(/data-field="(?:original|transformed)"[^>]*><li
 assert.deepEqual(tails[0].slice(1),tails[1].slice(1));
 // A common scale preserves length ratios; normalization makes them equal.
 const arrows=svg=>[...svg.matchAll(/data-field="(original|transformed)"[^>]*><line x1="([^"]+)" y1="([^"]+)" x2="([^"]+)" y2="([^"]+)" stroke="([^"]+)" stroke-width="([^"]+)"/g)];
-function checkField(svg,A,normalized,step=1){
+function checkField(svg,A,normalized,step=.5){
   const entries=arrows(svg);assert.ok(entries.length);
   let common,maxLength=0;
   for(const [_,kind,x1,y1,x2,y2,color,width] of entries){
@@ -130,9 +130,7 @@ function checkField(svg,A,normalized,step=1){
   assert.doesNotMatch(svg,/<line[^>]*stroke="#(?:c21a78|468ac6)"[^>]*stroke-dasharray/);
 }
 checkField(overlay,state.matrix,false);
-assert.equal(h.ensure('dense-field').checked,false);
-h.ensure('dense-field').checked=true;h.ensure('dense-field').events.change();
-assert.equal(state.dense,true);
+assert.doesNotMatch(h.root.markup,/dense-field|Höhere Vektordichte/);
 assert.match(h.ensure('field-scale-note').textContent,/0,5 Koordinateneinheiten/);
 checkField(h.ensure('overlay-field').innerHTML,state.matrix,false,.5);
 const denseTails=arrows(h.ensure('overlay-field').innerHTML).filter(m=>m[1]==='original').map(m=>[Number(m[2]),Number(m[3])]);
@@ -141,7 +139,6 @@ for(let x=-2.5;x<=2.5;x+=.5)for(let y=-2.5;y<=2.5;y+=.5){
 }
 h.ensure('normalize-arrows').checked=true;h.ensure('normalize-arrows').events.change();
 checkField(h.ensure('overlay-field').innerHTML,state.matrix,true,.5);
-h.ensure('dense-field').checked=false;h.ensure('dense-field').events.change();
 h.ensure('normalize-arrows').checked=false;h.ensure('normalize-arrows').events.change();
 h.ensure("normalize-arrows").checked=true;h.ensure("normalize-arrows").events.change();
 assert.equal(state.normalized,true);
@@ -180,14 +177,13 @@ assert.match(h.ensure('eigen-probe').innerHTML,/stroke="#c21a78" stroke-width="1
 assert.doesNotMatch(h.ensure('eigen-probe').innerHTML,/<line[^>]*stroke="#(?:c21a78|468ac6)"[^>]*stroke-dasharray/);
 checkField(h.ensure('overlay-field').innerHTML,state.matrix,false);
 // Normalization persists across language changes, but separate plots never return.
-state.normalized=true;state.split=true;state.dense=true;
+state.normalized=true;state.split=true;state.dense=false;
 h=harness();window.Demos.eigenvectors(h.root,messages.en,state);
 assert.match(h.root.markup,/Eigenvalues and eigenvectors/);
 assert.equal(h.ensure('show-eigen').checked,false);
 assert.doesNotMatch(h.root.markup,/split-fields|split-wrap|Show separate plots/);
 assert.match(h.root.markup,/Normalize arrow lengths/);
-assert.match(h.root.markup,/Higher vector density/);
-assert.equal(h.ensure('dense-field').checked,true);
+assert.doesNotMatch(h.root.markup,/dense-field|Higher vector density/);
 assert.equal(h.ensure("normalize-arrows").checked,true);
 assert.match(h.root.markup,/from the origin to that point/);
 assert.match(h.ensure('field-scale-note').textContent,/Only the directions, not the lengths/);

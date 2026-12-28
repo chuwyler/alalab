@@ -105,11 +105,11 @@ function checkField(svg,A,normalized){
     const w=kind==='original'?v:apply(A,v);
     close(dx/len,w[0]/norm(w));close(dy/len,w[1]/norm(w));
     maxLength=Math.max(maxLength,len);
-    if(normalized)close(len,(130/3)*Math.SQRT2);
+    if(normalized)close(len,130/3);
     else {if(common===undefined)common=len/norm(w);close(len/norm(w),common);}
     assert.equal(width,'0.85');
   }
-  close(maxLength,(130/3)*Math.SQRT2);
+  close(maxLength,130/3);
   assert.doesNotMatch(svg,/<circle/);
   assert.doesNotMatch(svg,/<line[^>]*stroke="#(?:c21a78|468ac6)"[^>]*stroke-dasharray/);
 }
@@ -177,4 +177,4 @@ checkField(h.ensure('overlay-field').innerHTML,state.matrix,true);
 h.ensure('normalize-arrows').checked=false;h.ensure('normalize-arrows').events.change();
 checkField(h.ensure('overlay-field').innerHTML,state.matrix,false);
 h.buttons[5].events.click();assert.equal(factors(h.ensure('overlay-field').innerHTML).length,0);
-console.log('Passed diagonal scaling with both normalization modes, solid arrows, eigenspace hover markup, bilingual explanation, special-case presets, slider, drag events and state retention.');
+console.log('Passed one-coordinate-unit scaling with both normalization modes, solid arrows, eigenspace hover markup, bilingual explanation, special-case presets, slider, drag events and state retention.');

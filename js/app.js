@@ -26,7 +26,6 @@
     document.getElementById("brand").setAttribute("aria-label",t.home);
     document.getElementById("language-control").setAttribute("aria-label",t.language);
     document.getElementById("nav-title").textContent=t.chapters;
-    document.getElementById("sidebar-footer").textContent=t.footer;
     nav.setAttribute("aria-label",t.chapters);
     languageButtons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===lang)));
     const {chapter,demoId}=currentChapter();

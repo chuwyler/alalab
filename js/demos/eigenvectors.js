@@ -97,12 +97,12 @@
       return `<g${field?` data-field="${item.kind}"`:""}${coincide&&i===1?' opacity=".72"':""}>${markup}</g>`;
     }).join("");
   }
-  // One grid cell is one coordinate unit. The longest displayed arrow is its diagonal.
+  // One grid cell is one coordinate unit. The longest displayed arrow is one coordinate unit.
   // In magnitude mode one common scale preserves all original-to-image length ratios.
   function field(svg,A,info,show,normalized,points,t){
     const extent=3,{p,k,grid:g}=grid(extent);
     const images=points.map(v=>apply(A,v));
-    const maxDisplay=k*Math.SQRT2;
+    const maxDisplay=k;
     const sharedScale=maxDisplay/Math.max(...points.map(norm),...images.map(norm));
     let out=g+eigenspaceLayers(info,show,extent,p);
     const display=w=>{

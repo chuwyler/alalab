@@ -47,8 +47,9 @@ const {messages,get}=require('../js/i18n.js');global.window={LA:require('../js/l
 require('../js/demos/eigenvectors.js');
 // Minimal DOM harness for controls, state, SVG and pointer-angle event logic.
 class Element{
-  constructor(id){this.id=id;this.attrs={};this.events={};this.innerHTML='';this.textContent='';this.value='';this.checked=false;this.hidden=true;}
-  setAttribute(k,v){this.attrs[k]=v;}
+  constructor(id){this.id=id;this.attrs={};this.events={};this.innerHTML='';this.textContent='';this.value='';this.checked=false;this.hidden=true;this.children=new Map();}
+  setAttribute(k,v){this.attrs[k]=String(v);}
+  querySelector(selector){if(!this.children.has(selector))this.children.set(selector,new Element(selector));return this.children.get(selector);}
   addEventListener(k,fn){this.events[k]=fn;}
   set value(v){this._value=String(v);}get value(){return this._value;}
   get valueAsNumber(){return this.value===''?NaN:Number(this.value);}
@@ -84,19 +85,33 @@ assert.match(overlay,/#c21a78/);
 assert.match(overlay,/#468ac6/);
 assert.match(overlay,/data-eigenspace="line"/);
 assert.match(h.root.markup,/<mover accent="true"><mi>v<\/mi><mo>→<\/mo><\/mover>/);
-const factors=svg=>[...svg.matchAll(/data-eigen-factor="([^"]+)"/g)].map(m=>Number(m[1]));
-assert.ok(factors(overlay).some(x=>Math.abs(x-2)<1e-8));
-assert.ok(factors(overlay).some(x=>Math.abs(x-3)<1e-8));
-assert.match(overlay,/<title>λ = 2 \(× 2\)<\/title>/);
+const fieldSvg=h.ensure('overlay-field'),tip=fieldSvg.querySelector('[data-eigen-tooltip]');
+assert.match(overlay,/<g data-eigen-tooltip visibility="hidden" pointer-events="none"/);
 assert.match(overlay,/<line[^>]*data-eigenspace="line"[^>]*opacity="\.3"/);
-assert.match(overlay,/<line[^>]*data-eigen-factor="[^"]+"[^>]*stroke="transparent" stroke-width="12" pointer-events="stroke">/);
-assert.doesNotMatch(overlay,/<text[^>]*data-eigen-factor=/);
+assert.doesNotMatch(overlay,/<title>|<text[^>]*data-eigen-factor=/);
+const hover=(svg,x,y,event='pointermove')=>svg.events[event]({clientX:x,clientY:y,pointerId:99});
+const label=svg=>svg.querySelector('[data-eigen-tooltip]').querySelector('text').textContent;
+for(const e of eigen2(state.matrix).values){
+  const [x,y]=e.basis[0];
+  // All points on the line, including gaps in the dash pattern, trigger immediately.
+  for(const a of [-95,-43,17,69]){
+    hover(fieldSvg,160+a*x,160-a*y);
+    assert.equal(tip.attrs.visibility,'visible');
+    assert.equal(label(fieldSvg),'× '+Number(e.re.toPrecision(5)));
+  }
+  hover(fieldSvg,160+45*x+3*y,160-45*y+3*x);
+  assert.equal(tip.attrs.visibility,'visible');
+}
+hover(fieldSvg,160,160);assert.match(label(fieldSvg),/× 3/);assert.match(label(fieldSvg),/× 2/);
+hover(fieldSvg,40,160);assert.equal(tip.attrs.visibility,'hidden');
+hover(fieldSvg,160,160,'pointerenter');assert.equal(tip.attrs.visibility,'visible');
+fieldSvg.events.pointerleave();assert.equal(tip.attrs.visibility,'hidden');
 // The first pair has the exact same tail coordinates.
 const tails=[...overlay.matchAll(/data-field="(?:original|transformed)"[^>]*><line x1="([^"]+)" y1="([^"]+)"/g)];
 assert.deepEqual(tails[0].slice(1),tails[1].slice(1));
 // A common scale preserves length ratios; normalization makes them equal.
 const arrows=svg=>[...svg.matchAll(/data-field="(original|transformed)"[^>]*><line x1="([^"]+)" y1="([^"]+)" x2="([^"]+)" y2="([^"]+)" stroke="([^"]+)" stroke-width="([^"]+)"/g)];
-function checkField(svg,A,normalized){
+function checkField(svg,A,normalized,step=1){
   const entries=arrows(svg);assert.ok(entries.length);
   let common,maxLength=0;
   for(const [_,kind,x1,y1,x2,y2,color,width] of entries){
@@ -105,15 +120,28 @@ function checkField(svg,A,normalized){
     const w=kind==='original'?v:apply(A,v);
     close(dx/len,w[0]/norm(w));close(dy/len,w[1]/norm(w));
     maxLength=Math.max(maxLength,len);
-    if(normalized)close(len,130/3);
+    if(normalized)close(len,(130/3)*step);
     else {if(common===undefined)common=len/norm(w);close(len/norm(w),common);}
     assert.equal(width,'0.85');
   }
-  close(maxLength,130/3);
+  close(maxLength,(130/3)*step);
   assert.doesNotMatch(svg,/<circle/);
   assert.doesNotMatch(svg,/<line[^>]*stroke="#(?:c21a78|468ac6)"[^>]*stroke-dasharray/);
 }
 checkField(overlay,state.matrix,false);
+assert.equal(h.ensure('dense-field').checked,false);
+h.ensure('dense-field').checked=true;h.ensure('dense-field').events.change();
+assert.equal(state.dense,true);
+assert.match(h.ensure('field-scale-note').textContent,/0,5 Koordinateneinheiten/);
+checkField(h.ensure('overlay-field').innerHTML,state.matrix,false,.5);
+const denseTails=arrows(h.ensure('overlay-field').innerHTML).filter(m=>m[1]==='original').map(m=>[Number(m[2]),Number(m[3])]);
+for(let x=-2;x<=2;x+=.5)for(let y=-2;y<=2;y+=.5){
+  if(x||y)assert.ok(denseTails.some(([px,py])=>Math.hypot(px-(160+x*(130/3)),py-(160-y*(130/3)))<1e-8));
+}
+h.ensure('normalize-arrows').checked=true;h.ensure('normalize-arrows').events.change();
+checkField(h.ensure('overlay-field').innerHTML,state.matrix,true,.5);
+h.ensure('dense-field').checked=false;h.ensure('dense-field').events.change();
+h.ensure('normalize-arrows').checked=false;h.ensure('normalize-arrows').events.change();
 h.ensure("normalize-arrows").checked=true;h.ensure("normalize-arrows").events.change();
 assert.equal(state.normalized,true);
 assert.match(h.ensure("field-scale-note").textContent,/Verglichen wird nur die Richtung/);
@@ -124,7 +152,8 @@ h.ensure('eigen-results').events.click({target:{closest:()=>({dataset:{eigen:"0"
 assert.equal(h.ensure('probe-status').attrs['data-eigen'],'true');
 assert.match(h.ensure('probe-status').innerHTML,/Eigenvektor gefunden/);
 h.ensure('show-eigen').checked=false;h.ensure('show-eigen').events.change();
-assert.doesNotMatch(h.ensure('overlay-field').innerHTML,/data-eigenspace|data-eigen-factor/);
+assert.doesNotMatch(h.ensure('overlay-field').innerHTML,/data-eigenspace/);
+hover(fieldSvg,160,160);assert.equal(tip.attrs.visibility,'hidden');
 assert.match(h.ensure('eigen-results').innerHTML,/Blende die Eigenräume ein/);
 h.buttons[5].events.click();assert.match(h.ensure('eigen-case').textContent,/komplex konjugiert/);
 assert.match(h.ensure('eigen-results').innerHTML,/1i/);
@@ -150,31 +179,33 @@ assert.match(h.ensure('eigen-probe').innerHTML,/stroke="#c21a78" stroke-width="1
 assert.doesNotMatch(h.ensure('eigen-probe').innerHTML,/<line[^>]*stroke="#(?:c21a78|468ac6)"[^>]*stroke-dasharray/);
 checkField(h.ensure('overlay-field').innerHTML,state.matrix,false);
 // Normalization persists across language changes, but separate plots never return.
-state.normalized=true;state.split=true;
+state.normalized=true;state.split=true;state.dense=true;
 h=harness();window.Demos.eigenvectors(h.root,messages.en,state);
 assert.match(h.root.markup,/Eigenvalues and eigenvectors/);
 assert.equal(h.ensure('show-eigen').checked,false);
 assert.doesNotMatch(h.root.markup,/split-fields|split-wrap|Show separate plots/);
 assert.match(h.root.markup,/Normalize arrow lengths/);
+assert.match(h.root.markup,/Higher vector density/);
+assert.equal(h.ensure('dense-field').checked,true);
 assert.equal(h.ensure("normalize-arrows").checked,true);
 assert.match(h.root.markup,/from the origin to that point/);
 assert.match(h.ensure('field-scale-note').textContent,/Only the directions, not the lengths/);
-checkField(h.ensure('overlay-field').innerHTML,state.matrix,true);
+checkField(h.ensure('overlay-field').innerHTML,state.matrix,true,.5);
 assert.equal(h.ensure('vector-angle').value,'90');
 assert.match(h.ensure('eigen-case').textContent,/Every nonzero vector/);
 h.ensure('show-eigen').checked=true;h.ensure('show-eigen').events.change();
-assert.equal(factors(h.ensure('overlay-field').innerHTML).length,1);
-assert.ok(factors(h.ensure('overlay-field').innerHTML).every(x=>x===2));
+const restoredSvg=h.ensure('overlay-field');
+hover(restoredSvg,70,85);assert.equal(label(restoredSvg),'× 2');
 h.buttons[4].events.click();
-assert.ok(factors(h.ensure('overlay-field').innerHTML).includes(-1));
-assert.match(h.ensure('overlay-field').innerHTML,/× −1/);
+hover(restoredSvg,220,160);assert.equal(label(restoredSvg),'× −1');
+hover(restoredSvg,160,220);assert.equal(label(restoredSvg),'× 1');
 h.buttons[6].events.click();
-assert.ok(factors(h.ensure('overlay-field').innerHTML).includes(0));
+hover(restoredSvg,160,220);assert.equal(label(restoredSvg),'× 0');
 h.buttons[8].events.click();
-assert.equal(factors(h.ensure('overlay-field').innerHTML).length,1);
-assert.ok(factors(h.ensure('overlay-field').innerHTML).every(x=>x===0));
-checkField(h.ensure('overlay-field').innerHTML,state.matrix,true);
+hover(restoredSvg,70,85);assert.equal(label(restoredSvg),'× 0');
+checkField(restoredSvg.innerHTML,state.matrix,true,.5);
 h.ensure('normalize-arrows').checked=false;h.ensure('normalize-arrows').events.change();
-checkField(h.ensure('overlay-field').innerHTML,state.matrix,false);
-h.buttons[5].events.click();assert.equal(factors(h.ensure('overlay-field').innerHTML).length,0);
-console.log('Passed one-coordinate-unit scaling with both normalization modes, solid arrows, eigenspace hover markup, bilingual explanation, special-case presets, slider, drag events and state retention.');
+checkField(restoredSvg.innerHTML,state.matrix,false,.5);
+h.buttons[5].events.click();hover(restoredSvg,160,160);
+assert.equal(restoredSvg.querySelector('[data-eigen-tooltip]').attrs.visibility,'hidden');
+console.log('Passed immediate eigenspace pointer hover, half-unit sampling and proportional scaling, both normalization modes, bilingual explanation, special-case presets, slider, drag events and state retention.');

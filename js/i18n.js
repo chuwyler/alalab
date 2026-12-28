@@ -5,7 +5,7 @@
     de:{
       orthoTitle:"Geometrische Eigenschaften orthogonaler Matrizen",
       orthoIntro:"Untersuche, ob A ∈ O(2) ist und wie die Abbildung die Länge von Vektoren, Skalarprodukte, Zwischenwinkel, Distanzen und Flächen verändert.",
-      orthoRandom:"Zufällige orthogonale Matrix", orthoShear:"Beispiel: Scherung", orthoRandomNote:"Zufälliger Winkel θ und zufällige Wahl zwischen Drehung und Spiegelung nach (2.15).",
+      orthoRandom:"Zufällige orthogonale Matrix", orthoShear:"Nicht-orthogonales Beispiel: Scherung", orthoRandomNote:"Zufälliger Winkel θ und zufällige Wahl zwischen Drehung und Spiegelung nach (2.15).",
       orthoCheck:"Orthogonalität überprüfen", orthoCheckIntro:"Eine Matrix ist orthogonal, wenn AᵀA = I gilt. Ihre Spalten bilden eine Orthonormalbasis (ONB).",
       orthoYes:"Orthogonal", orthoNo:"Nicht orthogonal", orthoColumns:"Spaltenvektoren der Matrix", orthoDet:"Determinante",
       orthoRotation:"Drehung", orthoReflection:"Spiegelung", orthoGeneral:"Keine orthogonale Abbildung",
@@ -121,7 +121,7 @@
     en:{
       orthoTitle:"Geometric properties of orthogonal matrices",
       orthoIntro:"Explore whether A ∈ O(2) and how the transformation changes vector lengths, inner products, angles, distances and areas.",
-      orthoRandom:"Random orthogonal matrix", orthoShear:"Example: shear", orthoRandomNote:"Random angle θ and random choice between rotation and reflection using (2.15).",
+      orthoRandom:"Random orthogonal matrix", orthoShear:"Non-orthogonal example: shear", orthoRandomNote:"Random angle θ and random choice between rotation and reflection using (2.15).",
       orthoCheck:"Check orthogonality", orthoCheckIntro:"A matrix is orthogonal if AᵀA = I. Its columns form an orthonormal basis (ONB).",
       orthoYes:"Orthogonal", orthoNo:"Not orthogonal", orthoColumns:"Matrix columns", orthoDet:"Determinant",
       orthoRotation:"Rotation", orthoReflection:"Reflection", orthoGeneral:"Not an orthogonal transformation",

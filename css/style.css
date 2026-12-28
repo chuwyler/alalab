@@ -115,8 +115,6 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #1717
 .eigen-jump{margin-top:4px}
 @media(max-width:760px){.eigen-probe-layout{grid-template-columns:1fr;gap:13px}}
 
-.legend i.eigen-dot{width:6px;height:6px;border-radius:50%}
-
 /* Overlay comparison: original (outlined magenta) versus transformed (blue). */
 .eigen-field-explanation{font-size:14px;margin:0 0 15px;max-width:806px}
 .eigen-overlay{max-width:806px;margin:0 auto}

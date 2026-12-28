@@ -11,11 +11,13 @@
   const cross=(a,b)=>a[0]*b[1]-a[1]*b[0];
   const line=(a,b,stroke,width=1,extra="")=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${stroke}" stroke-width="${width}" ${extra}/>`;
   const text=(x,y,s)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="#748696" font-size="11" font-family="Arial,sans-serif">${s}</text>`;
-  function arrow(start,dx,dy,color,width=1.8,zeroRadius=2.2,outline=false){
+  function arrow(start,dx,dy,color,width=1.7,dashed=false){
     const len=Math.hypot(dx,dy),end=[start[0]+dx,start[1]+dy];
-    if(len<1e-7)return `<circle cx="${start[0]}" cy="${start[1]}" r="${zeroRadius}" fill="${outline?"none":color}" stroke="${color}" stroke-width="${outline?1.3:0}"/>`;
-    const ux=dx/len,uy=dy/len,h=Math.min(width===3?10:6,len*.6),w=h*.55,base=[end[0]-h*ux,end[1]-h*uy];
-    return line(start,end,color,width,outline?'stroke-linecap="round" stroke-dasharray="2.6 2"':'stroke-linecap="round"')+`<path d="M${[base[0]-w*uy,base[1]+w*ux].join(" ")} L${end.join(" ")} L${[base[0]+w*uy,base[1]-w*ux].join(" ")}${outline?"":" Z"}" fill="${outline?"none":color}" stroke="${color}" stroke-width="${outline?1.4:0}" stroke-linejoin="round"/>`;
+    // A zero vector has no arrowhead or endpoint marker.
+    if(len<1e-12)return "";
+    const ux=dx/len,uy=dy/len,h=Math.min(width*3.2,len*.48),w=h*.55,base=[end[0]-h*ux,end[1]-h*uy];
+    return line(start,end,color,width,dashed?'stroke-dasharray="3.5 2.3"':'')+
+      `<path d="M${[base[0]-w*uy,base[1]+w*ux].join(" ")} L${end.join(" ")} L${[base[0]+w*uy,base[1]-w*ux].join(" ")}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linejoin="round"/>`;
   }
   function grid(extent){
     const center=160,half=130,k=half/extent,p=v=>[center+k*v[0],center-k*v[1]];
@@ -48,20 +50,21 @@
     }
     return points;
   }
-  // At each sample position v, compare the directions of v and Av.
-  // Both nonzero arrows have the same display length; their tails stay at v.
-  function field(svg,A,info,show,points,t){
+  // A shared scale preserves the ratio of lengths; normalization compares directions only.
+  function field(svg,A,info,show,normalized,points,t){
     const extent=3,{p,grid:g}=grid(extent);
+    const images=points.map(v=>apply(A,v));
+    const sharedScale=32/Math.max(1,...points.map(norm),...images.map(norm));
     let out=g+eigenspaceLayers(info,show,extent,p);
-    for(const v of points){
-      const start=p(v);
+    for(let i=0;i<points.length;i++){
+      const v=points[i],start=p(v);
       const draw=(w,original)=>{
-        const n=norm(w),display=n?w.map(x=>19*(x/n)):[0,0];
-        const color=original?inputColor:blue;
+        const n=norm(w),scale=normalized?(n?22/n:0):sharedScale;
+        const display=w.map(x=>scale*x),color=original?inputColor:blue;
         return `<g data-field="${original?"original":"transformed"}">`+
-          arrow(start,display[0],-display[1],color,original?1.5:2.6,original?3.2:2.4,original)+"</g>";
+          arrow(start,display[0],-display[1],color,1.7,original)+"</g>";
       };
-      out+=draw(apply(A,v),false);
+      out+=draw(images[i],false);
       out+=draw(v,true);
     }
     svg.innerHTML=out;
@@ -71,10 +74,10 @@
     const v=unit(angle),probe=eigenProbe(A,v),w=probe.image,{p,k,grid:g}=grid(extent),origin=p([0,0]),tip=p(v);
     let out=g+eigenspaceLayers(info,show,extent,p);
     out+=`<circle cx="160" cy="160" r="${k}" fill="none" stroke="#a4b6c6" stroke-dasharray="3 3"/>`;
-    out+=arrow(origin,w[0]*k,-w[1]*k,blue,3,6);
-    // A narrower original arrow remains visible when v and Av overlap.
-    out+=arrow(origin,v[0]*k,-v[1]*k,inputColor,2.1,3);
-    out+=`<circle cx="${tip[0]}" cy="${tip[1]}" r="8" fill="${inputColor}" stroke="white" stroke-width="2"/><circle cx="160" cy="160" r="2" fill="#263f54"/>`;
+    out+=arrow(origin,w[0]*k,-w[1]*k,blue,2.4);
+    // The dashed magenta shaft leaves the blue arrow visible when they overlap.
+    out+=arrow(origin,v[0]*k,-v[1]*k,inputColor,2.4,true);
+    out+=`<circle cx="${tip[0]}" cy="${tip[1]}" r="6" fill="none" stroke="${inputColor}" stroke-width="2"/><circle cx="160" cy="160" r="2" fill="#263f54"/>`;
     svg.innerHTML=out;
     svg.setAttribute("aria-label",`${t.probeOriginal} ${vector(v)}; ${t.probeImage} ${vector(w)}`);
     return {v,probe};
@@ -100,10 +103,10 @@
     root.innerHTML=`<h1>${t.eigenTitle}</h1><p class="intro">${t.eigenIntro}</p>
     <section class="card input-card" aria-label="${t.controls}"><div class="input-main"><div><h2>${t.input}</h2><div class="subtle">${t.edit}</div></div><span class="math">A =</span><div class="matrix-bracket"><div class="matrix-inputs">${["a11","a12","a21","a22"].map((id,i)=>`<input type="number" id="${id}" aria-label="${t.row} ${Math.floor(i/2)+1}, ${t.column} ${i%2+1}" min="-100" max="100" step="0.1" inputmode="decimal" value="${current.flat()[i]}">`).join("")}</div></div></div>
     <div class="preset-area"><span class="preset-label">${t.preset}</span><div class="presets">${presets.map((m,i)=>`<button class="preset" type="button" data-preset="${i}" aria-pressed="false">${t.eigenPresets[i]}</button>`).join("")}</div></div><div id="input-error" class="error" role="status" hidden>${t.error}</div></section>
-    <section class="card diagram-card"><div class="diagram-head"><div><h2>${t.fieldTitle}</h2><p>${t.fieldIntro}</p></div></div><div class="space-options"><label class="toggle"><input id="show-eigen" type="checkbox" ${state.show!==false?"checked":""}> ${t.showEigen}</label></div>
-    <p class="eigen-field-explanation">${t.fieldUnit}</p>
+    <section class="card diagram-card"><div class="diagram-head"><div><h2>${t.fieldTitle}</h2><p>${t.fieldIntro}</p></div></div><div class="space-options"><label class="toggle"><input id="show-eigen" type="checkbox" ${state.show!==false?"checked":""}> ${t.showEigen}</label><label class="toggle"><input id="normalize-arrows" type="checkbox" ${state.normalized===true?"checked":""}> ${t.unitArrows}</label></div>
+    <p class="eigen-field-explanation"><span id="field-scale-note"></span> ${t.fieldEigenNote}</p>
     <section class="stage space-stage eigen-overlay" id="overlay-wrap"><h3>${t.overlayField}</h3><svg id="overlay-field" viewBox="0 0 320 320" role="img"></svg></section><div class="legend" id="field-legend"></div></section>
-    <section class="card matrix-card eigen-probe-card"><div class="matrix-head"><h2>${t.probeTitle}</h2><span class="math">Av = λv</span></div><p class="intro">${t.probeIntro}</p><div class="eigen-probe-layout"><div class="probe-plot-wrap"><svg id="eigen-probe" viewBox="0 0 320 320" role="img"></svg><div class="legend"><span><i style="background:${inputColor}"></i>${t.probeOriginal}</span><span><i style="background:${blue}"></i>${t.probeImage}</span></div></div><div class="probe-controls"><label for="vector-angle">${t.vectorAngle} <strong id="angle-value"></strong></label><input id="vector-angle" type="range" min="0" max="360" step="any" value="${angle}"><dl class="probe-readout"><div><dt>v</dt><dd id="probe-v" class="math"></dd></div><div><dt>Av</dt><dd id="probe-av" class="math"></dd></div><div><dt>${t.imageAngle}</dt><dd id="probe-angle"></dd></div></dl><div id="probe-status" class="probe-status" role="status"></div></div></div></section>
+    <section class="card matrix-card eigen-probe-card"><div class="matrix-head"><h2>${t.probeTitle}</h2><span class="math">Av = λv</span></div><p class="intro">${t.probeIntro}</p><div class="eigen-probe-layout"><div class="probe-plot-wrap"><svg id="eigen-probe" viewBox="0 0 320 320" role="img"></svg><div class="legend"><span><i class="eigen-original-key" style="--key-color:${inputColor}"></i>${t.probeOriginal}</span><span><i style="background:${blue}"></i>${t.probeImage}</span></div></div><div class="probe-controls"><label for="vector-angle">${t.vectorAngle} <strong id="angle-value"></strong></label><input id="vector-angle" type="range" min="0" max="360" step="any" value="${angle}"><dl class="probe-readout"><div><dt>v</dt><dd id="probe-v" class="math"></dd></div><div><dt>Av</dt><dd id="probe-av" class="math"></dd></div><div><dt>${t.imageAngle}</dt><dd id="probe-angle"></dd></div><div><dt>${t.lengthComparison}</dt><dd class="math"><span id="probe-length-v" style="color:${inputColor}"></span> → <span id="probe-length-av" style="color:${blue}"></span></dd></div></dl><div id="probe-status" class="probe-status" role="status"></div></div></div></section>
     <section class="card matrix-card"><div class="matrix-head"><h2>${t.eigenSpectrum}</h2><span class="math">Eλ = ker(A − λI)</span></div><div class="subtle">${t.eigenPolynomial}</div><p id="eigen-polynomial" class="math eigen-polynomial"></p><div class="eigen-results" id="eigen-results"></div><p id="eigen-case" class="insight"></p><p class="note">${t.eigenTolerance}</p></section>`;
     const $=id=>root.querySelector("#"+id),inputs=["a11","a12","a21","a22"].map($),buttons=[...root.querySelectorAll("[data-preset]")],probeSvg=$("eigen-probe");
     function updateProbe(){
@@ -111,6 +114,7 @@
       const {v,probe}=drawProbe(probeSvg,current,angle,info,state.show,extent,t);
       $("vector-angle").value=angle;$("angle-value").textContent=Number(angle.toFixed(1))+"°";
       $("probe-v").textContent=vector(v);$("probe-av").textContent=vector(probe.image);
+      $("probe-length-v").textContent=fmt(norm(v));$("probe-length-av").textContent=fmt(norm(probe.image));
       $("probe-angle").textContent=probe.angle===null?t.noAngle:Number(probe.angle.toFixed(2))+"°";
       const status=$("probe-status");status.setAttribute("data-eigen",String(probe.isEigen));
       if(probe.isEigen){
@@ -119,11 +123,12 @@
       }else status.innerHTML=`<strong>${t.eigenNotFound}</strong>`;
     }
     function render(){
-      state.matrix=current;state.show=$("show-eigen").checked;
+      state.matrix=current;state.show=$("show-eigen").checked;state.normalized=$("normalize-arrows").checked;
       info=eigen2(current);extent=Math.max(1,svd2(current).singularValues[0])*1.15;
-      field($("overlay-field"),current,info,state.show,samples(info,state.show),t);
+      field($("overlay-field"),current,info,state.show,state.normalized,samples(info,state.show),t);
+      $("field-scale-note").textContent=state.normalized?t.fieldUnit:t.fieldLength;
       const keys=state.show&&info.kind!=="complex"?info.values.map((e,i)=>`<span><i class="eigen-space-key" style="--key-color:${colors[i]}"></i>λ = ${complexLabel(e)}</span>`).join(""):"";
-      $("field-legend").innerHTML=`<span><i class="eigen-original-key" style="--key-color:${inputColor}"></i>${t.probeOriginal}</span><span><i style="background:${blue}"></i>${t.probeImage}</span><span><i class="eigen-dot" style="background:${blue}"></i>${t.eigenZeroLegend}</span>`+keys+(state.show&&info.kind!=="complex"?`<span>${info.kind==="scalar"?t.eigenPlaneLegend:t.eigenLineLegend}</span>`:"");
+      $("field-legend").innerHTML=`<span><i class="eigen-original-key" style="--key-color:${inputColor}"></i>${t.probeOriginal}</span><span><i style="background:${blue}"></i>${t.probeImage}</span>`+keys+(state.show&&info.kind!=="complex"?`<span>${info.kind==="scalar"?t.eigenPlaneLegend:t.eigenLineLegend}</span>`:"");
       $("eigen-polynomial").textContent=polynomial(info);$("eigen-results").innerHTML=resultHTML(info,state.show,t);
       $("eigen-case").textContent=t[{complex:"eigenComplex",scalar:"eigenScalar",repeated:"eigenRepeated",distinct:"eigenDistinct"}[info.kind]];
       buttons.forEach((b,i)=>b.setAttribute("aria-pressed",String(current.flat().every((x,k)=>x===presets[i].flat()[k]))));
@@ -135,7 +140,7 @@
       if(!valid.every(Boolean))return;const v=inputs.map(el=>el.valueAsNumber);current=[v.slice(0,2),v.slice(2,4)];render();
     }
     inputs.forEach(el=>el.addEventListener("input",read));buttons.forEach((button,i)=>button.addEventListener("click",()=>{inputs.forEach((el,k)=>el.value=presets[i].flat()[k]);read();}));
-    $("show-eigen").addEventListener("change",render);
+    $("show-eigen").addEventListener("change",render);$("normalize-arrows").addEventListener("change",render);
     $("vector-angle").addEventListener("input",()=>{angle=Number($("vector-angle").value);updateProbe();});
     $("eigen-results").addEventListener("click",event=>{
       const b=event.target.closest("[data-eigen]");if(!b)return;

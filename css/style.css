@@ -116,9 +116,10 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #1717
 @media(max-width:760px){.eigen-probe-layout{grid-template-columns:1fr;gap:13px}}
 
 /* Overlay comparison: original (outlined magenta) versus transformed (blue). */
+.vector-symbol{font-size:1em;vertical-align:baseline}
 .eigen-field-explanation{font-size:14px;margin:0 0 15px;max-width:806px}
-.eigen-overlay{max-width:806px;margin:0 auto}
-.eigen-overlay svg{width:100%;max-width:650px;max-height:650px;aspect-ratio:1}
+.eigen-overlay{max-width:968px;margin:0 auto}
+.eigen-overlay svg{width:100%;max-width:780px;max-height:780px;aspect-ratio:1}
 .legend i.eigen-original-key,.legend i.eigen-space-key{height:0;border-top:2px dashed var(--key-color);background:none}
 .legend i.eigen-original-key{border-top-width:3px}
 

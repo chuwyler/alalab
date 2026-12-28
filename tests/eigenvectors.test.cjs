@@ -83,6 +83,10 @@ assert.match(overlay,/data-field="transformed"/);
 assert.match(overlay,/#c21a78/);
 assert.match(overlay,/#468ac6/);
 assert.match(overlay,/data-eigenspace="line"/);
+assert.match(h.root.markup,/<mover accent="true"><mi>v<\/mi><mo>→<\/mo><\/mover>/);
+const factors=svg=>[...svg.matchAll(/data-eigen-factor="([^"]+)"/g)].map(m=>Number(m[1]));
+assert.ok(factors(overlay).some(x=>Math.abs(x-2)<1e-8));
+assert.ok(factors(overlay).some(x=>Math.abs(x-3)<1e-8));
 // The first pair has the exact same tail coordinates.
 const tails=[...overlay.matchAll(/data-field="(?:original|transformed)"><line x1="([^"]+)" y1="([^"]+)"/g)];
 assert.deepEqual(tails[0].slice(1),tails[1].slice(1));
@@ -98,7 +102,7 @@ function checkField(svg,A,normalized){
     close(dx/len,w[0]/norm(w));close(dy/len,w[1]/norm(w));
     if(normalized)close(len,22);
     else {if(common===undefined)common=len/norm(w);close(len/norm(w),common);}
-    assert.equal(width,'1.7');
+    assert.equal(width,'0.85');
   }
   assert.doesNotMatch(svg,/<circle/);
 }
@@ -113,7 +117,7 @@ h.ensure('eigen-results').events.click({target:{closest:()=>({dataset:{eigen:"0"
 assert.equal(h.ensure('probe-status').attrs['data-eigen'],'true');
 assert.match(h.ensure('probe-status').innerHTML,/Eigenvektor gefunden/);
 h.ensure('show-eigen').checked=false;h.ensure('show-eigen').events.change();
-assert.doesNotMatch(h.ensure('overlay-field').innerHTML,/data-eigenspace/);
+assert.doesNotMatch(h.ensure('overlay-field').innerHTML,/data-eigenspace|data-eigen-factor/);
 assert.match(h.ensure('eigen-results').innerHTML,/Blende die Eigenräume ein/);
 h.buttons[5].events.click();assert.match(h.ensure('eigen-case').textContent,/komplex konjugiert/);
 assert.match(h.ensure('eigen-results').innerHTML,/1i/);
@@ -134,8 +138,8 @@ h.buttons[7].events.click();assert.match(h.ensure('eigen-case').textContent,/Jed
 h.ensure('a11').value='';h.ensure('a11').events.input();assert.equal(h.ensure('input-error').hidden,false);
 assert.deepEqual(state.matrix,[[2,0],[0,2]]);
 assert.equal(h.ensure('probe-length-av').textContent,'2');
-assert.match(h.ensure('eigen-probe').innerHTML,/stroke="#468ac6" stroke-width="2.4"/);
-assert.match(h.ensure('eigen-probe').innerHTML,/stroke="#c21a78" stroke-width="2.4"/);
+assert.match(h.ensure('eigen-probe').innerHTML,/stroke="#468ac6" stroke-width="1.2"/);
+assert.match(h.ensure('eigen-probe').innerHTML,/stroke="#c21a78" stroke-width="1.2"/);
 checkField(h.ensure('overlay-field').innerHTML,state.matrix,false);
 // Normalization persists across language changes, but separate plots never return.
 state.normalized=true;state.split=true;
@@ -150,4 +154,16 @@ assert.match(h.ensure('field-scale-note').textContent,/Only the directions, not 
 checkField(h.ensure('overlay-field').innerHTML,state.matrix,true);
 assert.equal(h.ensure('vector-angle').value,'90');
 assert.match(h.ensure('eigen-case').textContent,/Every nonzero vector/);
+h.ensure('show-eigen').checked=true;h.ensure('show-eigen').events.change();
+assert.equal(factors(h.ensure('overlay-field').innerHTML).length,24);
+assert.ok(factors(h.ensure('overlay-field').innerHTML).every(x=>x===2));
+h.buttons[4].events.click();
+assert.ok(factors(h.ensure('overlay-field').innerHTML).includes(-1));
+assert.match(h.ensure('overlay-field').innerHTML,/× −1/);
+h.buttons[6].events.click();
+assert.ok(factors(h.ensure('overlay-field').innerHTML).includes(0));
+h.buttons[8].events.click();
+assert.equal(factors(h.ensure('overlay-field').innerHTML).length,24);
+assert.ok(factors(h.ensure('overlay-field').innerHTML).every(x=>x===0));
+h.buttons[5].events.click();assert.equal(factors(h.ensure('overlay-field').innerHTML).length,0);
 console.log('Passed normalized field directions and lengths, combined-only display, bilingual explanation, eigenspace toggles, complex/zero/scalar presets, slider, drag events, and state retention.');

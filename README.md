@@ -1,4 +1,4 @@
-# ALA Lab
+<h1><img src="assets/ALA_Lab.webp" alt="ALA Lab" width="480"></h1>
 
 A static, browser-based collection of interactive linear algebra demonstrations for the module *Anwendungen der linearen Algebra* in the data science study programme at FHNW.
 

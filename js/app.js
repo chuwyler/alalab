@@ -4,6 +4,9 @@
   const chapters=Array.from({length:9},(_,i)=>({id:i+1,demos:[]}));
   chapters[0].demos.push({id:"eigenvectors",titleKey:"eigenTitle",mount:window.Demos.eigenvectors,state:{}});
   chapters[1].demos.push({id:"orthogonal-matrices",titleKey:"orthoTitle",mount:window.Demos.orthogonalMatrices,state:{}});
+  chapters[2].demos.push({id:"covariance",titleKey:"covTitle",mount:window.Demos.covariance,state:{}},
+    {id:"covariance-eigenvectors",titleKey:"covEigenTitle",mount:window.Demos.covarianceEigenvectors,state:{}},
+    {id:"pca",titleKey:"pcaTitle",mount:window.Demos.pca,state:{}});
   chapters[3].demos.push({id:"subspaces",titleKey:"subspacesTitle",mount:window.Demos.subspaces,state:{}});
   chapters[6].demos.push({id:"spectral-norm",titleKey:"spectralTitle",mount:window.Demos.spectralNorm,state:{}});
   chapters[6].demos.push({id:"lp-unit-circle",titleKey:"lpTitle",mount:window.Demos.lpUnitCircle,state:{}});

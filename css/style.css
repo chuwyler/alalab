@@ -224,3 +224,53 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #1717
 .ortho-formula-grid .matrix-values span{min-width:62px}
 @media(max-width:1050px){.ortho-check-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.ortho-vector-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.ortho-vector-controls>button{justify-self:start}}
 @media(max-width:680px){.ortho-plot-grid,.ortho-check-grid,.ortho-formula-grid,.ortho-vector-controls{grid-template-columns:1fr;gap:12px}.ortho-stage svg{max-width:420px}.ortho-input .matrix-inputs input{width:110px}.ortho-table th,.ortho-table td{padding:8px 5px;font-size:12px}}
+
+/* Chapter 3: empirical covariance, eigenvectors and PCA. */
+.cov-input{align-items:flex-start}
+.cov-input>div:first-child{flex:1.3;min-width:min(100%,300px)}
+.cov-data-buttons{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 6px}
+.cov-input-controls{flex:1;min-width:min(100%,250px);display:grid;gap:10px}
+.cov-control{display:grid;gap:5px;font-size:13px;color:#4c4c4c}
+.cov-control>span{display:flex;justify-content:space-between;gap:8px}
+.cov-control strong{white-space:nowrap;color:#171717;font-variant-numeric:tabular-nums}
+.cov-control input{width:100%;accent-color:#2466a8;cursor:pointer}
+.cov-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(230px,1fr);gap:20px;align-items:start}
+.cov-plot-wrap{display:flex;flex-direction:column;align-items:center;min-width:0}
+.cov-plot-wrap svg{display:block;width:100%;max-width:560px;aspect-ratio:400/360}
+#cov-plot{touch-action:none;cursor:crosshair}
+.cov-point-actions{display:flex;flex-wrap:wrap;gap:6px}
+.cov-legend{justify-content:center;gap:8px 12px;margin:9px 0 0}
+.cov-legend [hidden],#pca-reduction[hidden]{display:none}
+.cov-readouts{display:grid;gap:13px;min-width:0}
+.cov-stat-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cov-stat{background:#f1f1ee;border-left:3px solid var(--cov-accent,#2466a8);padding:10px 11px;min-width:0;display:flex;flex-direction:column;gap:5px}
+.cov-stat>span{font-size:12px;line-height:1.35;color:#4c4c4c}
+.cov-stat strong{font:700 clamp(20px,2.5vw,30px)/1 Arial,Helvetica,sans-serif;color:var(--cov-accent,#2466a8);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.cov-stat small{font-size:12px;color:#4c4c4c}
+.cov-selected{border:1px solid var(--line);padding:12px}
+.cov-selected h3,.pca-readouts h3,.pca-curve h3{font-size:15px;margin:0 0 8px}
+.cov-selected .probe-readout>div{padding:6px 0}
+.cov-selected .note{margin-top:9px}
+.cov-scale-note{background:#fff8dc;border-left:3px solid #ba7900;padding:11px 12px;font-size:13px;line-height:1.45}
+.cov-scale-note p{margin-top:4px}
+.cov-matrices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
+.cov-matrix{min-width:0}
+.cov-matrix>.math{font-size:19px;margin-top:7px;overflow-wrap:anywhere}
+.cov-matrix .matrix-values span{min-width:46px}
+.cov-variance{margin:6px 0}
+.cov-variance-bar{height:12px;display:flex;background:#e6e5e1;overflow:hidden}
+.cov-variance-labels{display:flex;justify-content:space-between;font-size:12px;margin-top:6px;font-weight:700}
+.pca-basis-controls{display:flex;flex:1;flex-wrap:wrap;align-items:end;gap:10px;min-width:min(100%,270px)}
+.pca-basis-controls .cov-control{flex:1;min-width:140px}
+.cov-primary{font-weight:700;background:var(--yellow);border-color:#171717}
+.pca-plot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.cov-stage{min-width:0;display:flex;flex-direction:column;align-items:center;padding:9px 8px 5px}
+.cov-stage h3{align-self:flex-start;font-size:15px;margin:0 0 4px}
+.cov-stage svg{width:100%;max-width:520px;max-height:none;aspect-ratio:400/360}
+.pca-readouts{display:grid;grid-template-columns:1fr 1fr;gap:15px;border-top:1px solid var(--line);padding-top:14px;margin-top:14px;align-items:start}
+.pca-reduction-stat{max-width:610px;margin-top:12px}
+.pca-curve{border-top:1px solid var(--line);padding-top:14px;margin-top:12px;display:flex;flex-direction:column;align-items:center}
+.pca-curve h3{align-self:flex-start}
+#pca-curve{width:100%;max-width:575px;display:block}
+@media(max-width:900px){.cov-layout{grid-template-columns:minmax(0,1fr);gap:13px}.cov-readouts{grid-template-columns:1fr 1fr}.cov-scale-note{grid-column:1/-1}}
+@media(max-width:650px){.cov-readouts,.pca-plot-grid,.pca-readouts{grid-template-columns:1fr}.cov-matrices{grid-template-columns:repeat(2,minmax(0,1fr))}.cov-stat strong{font-size:24px}.cov-input-controls{flex-basis:100%}.cov-matrix .matrix-values span{min-width:38px}.cov-stage svg{max-width:450px}}

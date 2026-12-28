@@ -136,7 +136,47 @@
       const r=1/lpMeasure(v,p);return v.map(x=>x*r);
     });
   }
-  const api={identity,transpose,apply,multiply,det,norm,clean,dot,cross,orthogonalMatrix2,orthogonality2,vectorPairMetrics,svd2,fundamentalSpaces,eigen2,eigenProbe,spectralNorm2,lpMeasure,lpUnitBoundary};
+  // Chapter 3: empirical covariance with denominator n−1 (script eq. 3.15).
+  function covariance2(points){
+    if(points.length<2)throw new RangeError("At least two observations required");
+    const n=points.length,origin=points[0],offset=[0,0];
+    for(const p of points){offset[0]+=(p[0]-origin[0])/n;offset[1]+=(p[1]-origin[1])/n;}
+    const mean=[origin[0]+offset[0],origin[1]+offset[1]];
+    const centered=points.map(p=>[p[0]-mean[0],p[1]-mean[1]]);
+    const a=centered.reduce((s,p)=>s+p[0]*p[0],0)/(n-1);
+    const b=centered.reduce((s,p)=>s+p[0]*p[1],0)/(n-1);
+    const d=centered.reduce((s,p)=>s+p[1]*p[1],0)/(n-1);
+    const sd=[Math.sqrt(a),Math.sqrt(d)],r=sd.every(x=>x>0)?Math.max(-1,Math.min(1,b/(sd[0]*sd[1]))):null;
+    return {mean,centered,cov:[[a,b],[b,d]],sd,r,correlation:[[sd[0]>0?1:null,r],[r,sd[1]>0?1:null]]};
+  }
+  function covarianceEigen2(C){
+    const [[a,b],[,d]]=C;
+    const theta=.5*Math.atan2(2*b,a-d);
+    const v1=[Math.cos(theta),Math.sin(theta)],v2=[-v1[1],v1[0]];
+    const values=[v1,v2].map(v=>Math.max(0,dot(v,apply(C,v))));
+    const total=a+d,equal=Math.abs(values[0]-values[1])<=1e-10*Math.max(total,Number.MIN_VALUE);
+    return {theta,basis:[v1,v2],values,total,equal,shares:values.map(x=>total>0?x/total:null)};
+  }
+  const coordinates2=(points,theta)=>{
+    const c=Math.cos(theta),s=Math.sin(theta);
+    return points.map(p=>[c*p[0]+s*p[1],-s*p[0]+c*p[1]]);
+  };
+  function standardize2(points){
+    const {centered,sd}=covariance2(points);
+    return {points:centered.map(p=>p.map((x,i)=>sd[i]>0?x/sd[i]:0)),constant:sd.some(x=>x===0)};
+  }
+  function correlatedCloud2(r,n=40){
+    if(!Number.isFinite(r)||Math.abs(r)>1||!Number.isInteger(n)||n<3)throw new RangeError("Invalid correlation or sample size");
+    // Fixed Gaussian-like samples, centered and orthonormalized for an exact empirical target r.
+    let seed=13571;const random=()=>{seed=(1664525*seed+1013904223)>>>0;return (seed+.5)/2**32;};
+    const raw=Array.from({length:n},()=>{const mag=Math.sqrt(-2*Math.log(random())),a=2*Math.PI*random();return [mag*Math.cos(a),mag*Math.sin(a)];});
+    const {centered,sd}=covariance2(raw);
+    const x=centered.map(p=>p[0]/sd[0]),z=centered.map(p=>p[1]);
+    const beta=x.reduce((sum,v,i)=>sum+v*z[i],0)/(n-1);
+    const orth=z.map((v,i)=>v-beta*x[i]),sigma=Math.sqrt(orth.reduce((sum,v)=>sum+v*v,0)/(n-1));
+    return x.map((v,i)=>[v,r*v+Math.sqrt(Math.max(0,1-r*r))*orth[i]/sigma]);
+  }
+  const api={covariance2,covarianceEigen2,coordinates2,standardize2,correlatedCloud2,identity,transpose,apply,multiply,det,norm,clean,dot,cross,orthogonalMatrix2,orthogonality2,vectorPairMetrics,svd2,fundamentalSpaces,eigen2,eigenProbe,spectralNorm2,lpMeasure,lpUnitBoundary};
   if (typeof module!=="undefined" && module.exports) module.exports=api;
   else root.LA=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

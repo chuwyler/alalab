@@ -71,9 +71,9 @@ function harness(){
 let h=harness();const state={};window.Demos.eigenvectors(h.root,messages.de,state);
 assert.match(h.root.markup,/Eigenwerte und Eigenvektoren/);
 assert.match(h.ensure('eigen-results').innerHTML,/λ = 3/);
-assert.match(h.ensure('original-field').innerHTML,/stroke-dasharray/);
-assert.equal(h.ensure('overlay-wrap').hidden,false);
-assert.equal(h.ensure('split-wrap').hidden,true);
+assert.doesNotMatch(h.root.markup,/normalize-arrows|split-fields|split-wrap|original-field|transformed-field|Pfeillängen normieren|Getrennte Diagramme anzeigen/);
+assert.match(h.root.markup,/vom Ursprung zu diesem Punkt/);
+assert.match(h.root.markup,/Verglichen wird nur die Richtung/);
 const overlay=h.ensure('overlay-field').innerHTML;
 assert.match(overlay,/data-field="original"/);
 assert.match(overlay,/data-field="transformed"/);
@@ -83,19 +83,28 @@ assert.match(overlay,/data-eigenspace="line"/);
 // The first pair has the exact same tail coordinates.
 const tails=[...overlay.matchAll(/data-field="(?:original|transformed)"><line x1="([^"]+)" y1="([^"]+)"/g)];
 assert.deepEqual(tails[0].slice(1),tails[1].slice(1));
-h.ensure('split-fields').checked=true;h.ensure('split-fields').events.change();
-assert.equal(h.ensure('overlay-wrap').hidden,true);assert.equal(h.ensure('split-wrap').hidden,false);
-h.ensure('split-fields').checked=false;h.ensure('split-fields').events.change();
+// All nonzero field arrows are normalized regardless of the matrix scale.
+const arrows=svg=>[...svg.matchAll(/data-field="(original|transformed)"><line x1="([^"]+)" y1="([^"]+)" x2="([^"]+)" y2="([^"]+)"/g)];
+function checkField(svg,A){
+  const entries=arrows(svg);assert.ok(entries.length);
+  for(const [_,kind,x1,y1,x2,y2] of entries){
+    const dx=Number(x2)-Number(x1),dy=Number(y1)-Number(y2);
+    close(Math.hypot(dx,dy),19);
+    const v=[(Number(x1)-160)/(130/3),(160-Number(y1))/(130/3)];
+    const w=kind==='original'?v:apply(A,v);
+    close(dx/19,w[0]/norm(w));close(dy/19,w[1]/norm(w));
+  }
+}
+checkField(overlay,state.matrix);
 h.ensure('eigen-results').events.click({target:{closest:()=>({dataset:{eigen:"0"}})}});
 assert.equal(h.ensure('probe-status').attrs['data-eigen'],'true');
 assert.match(h.ensure('probe-status').innerHTML,/Eigenvektor gefunden/);
 h.ensure('show-eigen').checked=false;h.ensure('show-eigen').events.change();
-assert.doesNotMatch(h.ensure('original-field').innerHTML,/stroke-dasharray/);
 assert.doesNotMatch(h.ensure('overlay-field').innerHTML,/data-eigenspace/);
 assert.match(h.ensure('eigen-results').innerHTML,/Blende die Eigenräume ein/);
-h.ensure('normalize-arrows').checked=true;h.ensure('normalize-arrows').events.change();assert.equal(state.normalized,true);
 h.buttons[5].events.click();assert.match(h.ensure('eigen-case').textContent,/komplex konjugiert/);
 assert.match(h.ensure('eigen-results').innerHTML,/1i/);
+checkField(h.ensure('overlay-field').innerHTML,state.matrix);
 h.buttons[6].events.click();h.ensure('vector-angle').value='90';h.ensure('vector-angle').events.input();
 assert.match(h.ensure('probe-status').innerHTML,/Eigenwert 0/);
 const svg=h.ensure('eigen-probe');
@@ -109,12 +118,15 @@ assert.equal(state.angle,90);
 h.buttons[7].events.click();assert.match(h.ensure('eigen-case').textContent,/Jeder Vektor/);
 h.ensure('a11').value='';h.ensure('a11').events.input();assert.equal(h.ensure('input-error').hidden,false);
 assert.deepEqual(state.matrix,[[2,0],[0,2]]);
-h.ensure('split-fields').checked=true;h.ensure('split-fields').events.change();
+// Old state from a previous version must not change the combined, normalized view.
+state.normalized=false;state.split=true;
 h=harness();window.Demos.eigenvectors(h.root,messages.en,state);
 assert.match(h.root.markup,/Eigenvalues and eigenvectors/);
-assert.equal(h.ensure('show-eigen').checked,false);assert.equal(h.ensure('normalize-arrows').checked,true);
-assert.equal(h.ensure('split-fields').checked,true);assert.equal(h.ensure('overlay-wrap').hidden,true);
-assert.match(h.root.markup,/Show separate plots/);
+assert.equal(h.ensure('show-eigen').checked,false);
+assert.doesNotMatch(h.root.markup,/normalize-arrows|split-fields|split-wrap|Show separate plots|Normalize arrow lengths/);
+assert.match(h.root.markup,/from the origin to that point/);
+assert.match(h.root.markup,/Only the directions, not the lengths/);
+checkField(h.ensure('overlay-field').innerHTML,state.matrix);
 assert.equal(h.ensure('vector-angle').value,'90');
 assert.match(h.ensure('eigen-case').textContent,/Every nonzero vector/);
-console.log('Passed bilingual controls, eigenspace toggles, complex/zero/scalar presets, slider, drag events, and state retention.');
+console.log('Passed normalized field directions and lengths, combined-only display, bilingual explanation, eigenspace toggles, complex/zero/scalar presets, slider, drag events, and state retention.');

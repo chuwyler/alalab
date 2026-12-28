@@ -97,7 +97,7 @@ Two coordinate systems show the kernel in the domain and image in the codomain. 
 
 ## Eigenvalues and eigenvectors (Chapter 1)
 
-The overlaid vector fields display v (magenta, dashed) and Av (blue) at identical sample positions, with a shared arrow-length scale or normalized arrows. A toggle restores the separate side-by-side plots. The toggle reveals real eigenspaces using highlighted lines or a shaded plane, plus their bases. Drag the unit vector in the exploration plot or use its angle slider. The eigenvalue spectrum and algebraic and geometric multiplicities use the lecture notation. Complex eigenvalues are shown as conjugates; their multiplicities are over ℂ, not real eigenspaces.
+The combined vector field displays the directions of v (magenta, dashed) and Av (blue) at the grid point v. All nonzero field arrows have the same display length, so only directions are compared; dots denote zero vectors. The draggable vector exploration below retains a common magnitude scale. The toggle reveals real eigenspaces using highlighted lines or a shaded plane, plus their bases. Drag the unit vector in the exploration plot or use its angle slider. The eigenvalue spectrum and algebraic and geometric multiplicities use the lecture notation. Complex eigenvalues are shown as conjugates; their multiplicities are over ℂ, not real eigenspaces.
 
 ## Spectral norm (Chapter 7)
 

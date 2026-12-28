@@ -87,8 +87,6 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #1717
 @media(max-width:620px){#chapters{grid-template-columns:repeat(2,minmax(0,1fr))}.chapter-link{height:100%;font-size:12px;min-height:42px;padding:8px 6px;grid-template-columns:16px minmax(0,1fr) 10px}.chapter-group:has(.chapter-link.active) .chapter-link{height:auto}}
 
 /* Chapter 1 – vector fields and draggable eigenvector exploration. */
-.eigen-fields .space-stage svg{max-width:355px;max-height:355px}
-.eigen-fields .space-stage h3{font-size:17px}
 .eigen-probe-card .intro{font-size:14px;margin-bottom:7px}
 .eigen-probe-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,1fr);gap:24px;align-items:center}
 .probe-plot-wrap{min-width:0;display:flex;flex-direction:column;align-items:center}
@@ -115,14 +113,14 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #1717
 .eigen-basis{font-size:12px;color:#4c4c4c;margin-bottom:8px;overflow-wrap:anywhere}
 .eigen-basis .math{font-size:17px;color:#171717;margin-top:4px}
 .eigen-jump{margin-top:4px}
-@media(max-width:760px){.eigen-probe-layout{grid-template-columns:1fr;gap:13px}.eigen-fields .space-stage h3{font-size:15px}}
+@media(max-width:760px){.eigen-probe-layout{grid-template-columns:1fr;gap:13px}}
 
 .legend i.eigen-dot{width:6px;height:6px;border-radius:50%}
 
 /* Overlay comparison: original (outlined magenta) versus transformed (blue). */
-.eigen-overlay{max-width:620px;margin:0 auto}
-.eigen-overlay svg{width:100%;max-width:500px;max-height:500px}
-.eigen-overlay[hidden],.eigen-fields[hidden]{display:none}
+.eigen-field-explanation{font-size:14px;margin:0 0 15px;max-width:806px}
+.eigen-overlay{max-width:806px;margin:0 auto}
+.eigen-overlay svg{width:100%;max-width:650px;max-height:650px;aspect-ratio:1}
 .legend i.eigen-original-key,.legend i.eigen-space-key{height:0;border-top:2px dashed var(--key-color);background:none}
 .legend i.eigen-original-key{border-top-width:3px}
 

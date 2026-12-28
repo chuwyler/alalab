@@ -181,3 +181,46 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #1717
 .lp-midpoint strong{color:#171717}
 .lp-midpoint p[data-valid=false]{color:#a11761}
 @media(max-width:850px){.lp-layout{grid-template-columns:minmax(0,1fr);gap:12px}.lp-parameter-card{padding:15px}}
+
+/* Chapter 2: orthogonality and geometric invariants. */
+.ortho-input .matrix-inputs input{width:128px;font-variant-numeric:tabular-nums;font-size:13px}
+.ortho-actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center;flex:1;min-width:200px}
+.ortho-actions .subtle{flex-basis:100%;line-height:1.45}
+.ortho-random{background:var(--yellow);font-weight:700;border-color:#171717}
+.ortho-status{font-size:14px;font-weight:700;padding:10px 14px;border-left:4px solid #29754a;background:#eff7f1;color:#245e36}
+.ortho-status[data-orthogonal=false]{border-color:#b3261e;background:#fbece9;color:#9b2924}
+.ortho-check-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
+.ortho-check-grid>div{min-width:0}
+.ortho-matrix-line{display:flex;align-items:center;gap:7px;margin-top:8px;flex-wrap:wrap}
+.ortho-matrix-line .matrix-values span{min-width:40px}
+.ortho-det{font-size:22px;margin:8px 0}
+.ortho-kind{font-size:14px;font-weight:700}
+.ortho-check-grid .note{margin-top:5px}
+.ortho-plot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.ortho-stage{display:flex;flex-direction:column;align-items:center;padding:10px 10px 5px}
+.ortho-stage h3{align-self:flex-start;font-size:16px;margin:0 0 2px}
+.ortho-stage svg{width:100%;max-width:480px;max-height:none;aspect-ratio:1;display:block}
+#ortho-original{touch-action:none;cursor:crosshair}
+.ortho-legend{justify-content:center}.ortho-legend [hidden]{display:none}
+.legend i.ortho-distance-key{height:0;border-top:2px dashed #607480;background:none}
+.legend i.ortho-axis-key{height:5px;background:#ba7900;opacity:.35}
+.ortho-vector-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:14px;align-items:center;margin:18px 0}
+.ortho-vector-control{border-left:3px solid var(--vector-color);padding:8px 10px;background:#f7f7f6;min-width:0}
+.ortho-vector-control h3{font-size:14px;margin:0 0 6px}
+.ortho-vector-control label{display:grid;grid-template-columns:18px minmax(0,1fr) 37px;align-items:center;gap:6px;font-size:12px}
+.ortho-vector-control input{width:100%;accent-color:var(--vector-color)}
+.ortho-vector-control label span{text-align:right;font-variant-numeric:tabular-nums}
+.ortho-table-wrap{overflow-x:auto}
+.ortho-table{border-collapse:collapse;width:100%;font-size:13px;line-height:1.4}
+.ortho-table th,.ortho-table td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+.ortho-table th:first-child{text-align:left}
+.ortho-table thead{background:#f1f1ee}
+.ortho-table tbody th{font-weight:500}
+.ortho-metric-status{font-weight:700;color:#686868}
+.ortho-metric-status[data-match=same]{color:#29754a}
+.ortho-metric-status[data-match=changed]{color:#a11761}
+.ortho-formula-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.ortho-formula-grid h3{font-size:15px;margin:0 0 8px}
+.ortho-formula-grid .matrix-values span{min-width:62px}
+@media(max-width:1050px){.ortho-check-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.ortho-vector-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.ortho-vector-controls>button{justify-self:start}}
+@media(max-width:680px){.ortho-plot-grid,.ortho-check-grid,.ortho-formula-grid,.ortho-vector-controls{grid-template-columns:1fr;gap:12px}.ortho-stage svg{max-width:420px}.ortho-input .matrix-inputs input{width:110px}.ortho-table th,.ortho-table td{padding:8px 5px;font-size:12px}}

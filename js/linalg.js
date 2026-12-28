@@ -8,6 +8,28 @@
   const det = M => M[0][0]*M[1][1]-M[0][1]*M[1][0];
   const norm = v => Math.hypot(...v);
   const clean = x => Math.abs(x)<1e-13 ? 0 : x;
+  const dot = (u,v) => u[0]*v[0]+u[1]*v[1];
+  const cross = (u,v) => u[0]*v[1]-u[1]*v[0];
+  // Chapter 2, equation (2.15): the two branches of O(2).
+  function orthogonalMatrix2(theta,sign=1){
+    if(!Number.isFinite(theta)||![1,-1].includes(sign))throw new RangeError("Expected finite angle and sign ±1");
+    const c=clean(Math.cos(theta)),s=clean(Math.sin(theta));
+    return sign===1?[[c,-s],[s,c]]:[[c,s],[s,-c]];
+  }
+  function orthogonality2(A,tolerance=1e-10){
+    const gram=multiply(transpose(A),A),determinant=det(A);
+    const error=Math.max(...gram.flatMap((row,i)=>row.map((x,j)=>Math.abs(x-(i===j?1:0)))));
+    const orthogonal=error<=tolerance;
+    const kind=orthogonal?(determinant>0?"rotation":"reflection"):"general";
+    const theta=orthogonal?((Math.atan2(A[1][0],A[0][0])+2*Math.PI)%(2*Math.PI)):null;
+    return {gram,determinant,error,orthogonal,kind,theta,columnLengths:[Math.hypot(A[0][0],A[1][0]),Math.hypot(A[0][1],A[1][1])],columnDot:gram[0][1]};
+  }
+  function vectorPairMetrics(u,v){
+    const lengths=[norm(u),norm(v)],inner=dot(u,v),area=Math.abs(cross(u,v));
+    const unit=lengths.every(x=>x>0)?[u.map(x=>x/lengths[0]),v.map(x=>x/lengths[1])]:null;
+    const angle=unit?Math.atan2(Math.abs(cross(...unit)),dot(...unit))*180/Math.PI:null;
+    return {lengths,inner,angle,distance:norm([u[0]-v[0],u[1]-v[1]]),area};
+  }
   function svd2(A) {
     if (!A.every(row=>row.length===2 && row.every(Number.isFinite)) || A.length!==2) throw new TypeError("Expected a finite real 2×2 matrix");
     const scale = Math.max(...A.flat().map(Math.abs));
@@ -114,7 +136,7 @@
       const r=1/lpMeasure(v,p);return v.map(x=>x*r);
     });
   }
-  const api={identity,transpose,apply,multiply,det,norm,clean,svd2,fundamentalSpaces,eigen2,eigenProbe,spectralNorm2,lpMeasure,lpUnitBoundary};
+  const api={identity,transpose,apply,multiply,det,norm,clean,dot,cross,orthogonalMatrix2,orthogonality2,vectorPairMetrics,svd2,fundamentalSpaces,eigen2,eigenProbe,spectralNorm2,lpMeasure,lpUnitBoundary};
   if (typeof module!=="undefined" && module.exports) module.exports=api;
   else root.LA=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
